@@ -1,0 +1,69 @@
+# Decision Log
+
+Signed-off choices that settle gaps or conflicts between the sources. A decision recorded here wins over
+the source documents. Change one only with the owner's approval, and add the date.
+
+## Approved on 2027-01-01 (owner, with the 10-phase backlog)
+
+| ID | Topic | Conflict or gap | Decision | Phase |
+|---|---|---|---|---|
+| D0 | Development sequence | The Plan v1.1 has phases 0–11 | The 10 phases in `BACKLOG.md` are authoritative. No features beyond the approved prototype and Master v1.5 | All |
+| D1 | Draft requests | Master has DRAFT; prototype submits directly | No DRAFT. Returned requests can be corrected and resubmitted | 3 |
+| D3 | Preview serials | Serials exist only after Print Once (Phase 7) | Phase 6 preview uses marked sample serials and allocates nothing | 6 |
+| D4 | Duplicate open request | Master: warn Admin. Prototype: block | Warn; Admin may approve with a reason | 3, 4 |
+| D5 | Books per request | Master silent; prototype allows 1–20 | 1–20 | 3 |
+| D6 | Attestation | In Master; absent from prototype | Mandatory checkbox and optional reference text; no attachments | 3 |
+| D7 | Sequence control | Prototype has pause/resume; Master also allows bank-authorized forward adjustment | Pause/resume only | 5 |
+| D8 | Help & Guidelines | In prototype, not in the phase list | Static page; no retry wording | 3 |
+| D9 | Admin dashboard counts | Two counts were undefined | Print Ready = approved, not authorized. Printing Pending = authorized, outcome not recorded | 4 |
+| D10 | Verifier separation | Separate Admin recommended, not mandated | Same Admin allowed; both names recorded | 7 |
+| D11 | Reports | SOW and Master include reports | No Reports module. The SOW needs a change note | All |
+| D12 | Prototype | File name and on-screen "v1.0" differ from "v2" | `docs/cheque_book_management_prototype.html` is the approved prototype | All |
+
+## Implementation choices in Phase 2, accepted with the Phase 2 approval on 2027-01-01
+
+| ID | Choice |
+|---|---|
+| P1 | Server-side sessions in an HttpOnly, SameSite=Strict cookie (adds a `user_sessions` table) |
+| P2 | Account locks after 5 wrong passwords; unlocked from the command line |
+| P3 | Session ends after 30 idle minutes or 8 hours |
+| P4 | Passwords: minimum 8 characters, hashed with scrypt |
+| P5 | One login error message for wrong, locked and inactive accounts |
+| P6 | Users of an inactive branch cannot sign in |
+
+The bank's own password, MFA and session standards replace P2–P4 when supplied.
+
+## Implementation choices in Phase 3, accepted with the Phase 3 approval on 2027-01-01
+
+| ID | Choice |
+|---|---|
+| P7 | Dashboard cards: Printed = verified; Submitted / Pending = anything submitted and not yet verified. Returned, rejected and exception requests count in Total only |
+| P8 | Request number `CBR-<year>-<6 digits>`, one running number for the bank, year in Indian time |
+| P9 | History search matches account numbers by last 4 digits only; it filters in the browser and has no paging |
+| P10 | A possible duplicate is accepted, then flagged. A branch is told only about its own branch's requests |
+| P11 | Account numbers use AES-256-GCM with keys from the environment (adds the `cryptography` package) |
+| P12 | Details open in a popup as in the prototype. Correcting a returned request has its own page, which the prototype lacks |
+
+## Implementation choices in Phase 4, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P13 | "All Branch Requests" is a new menu item; the phase list asks for the screen but the prototype has no such item |
+| P14 | It also filters by submission date, as Master ADM-01 requires |
+| P15 | Opening a review marks the request `UNDER_REVIEW`. Approval records `APPROVED`, then `PRINT_READY` |
+| P16 | Approval needs a "I have reviewed" tick. The Master asks for a review checklist but lists no items |
+| P17 | Head Office sees only the last 4 account digits during review. If reviewers need the full number, add a reveal that is audited each time |
+| P18 | A branch sees return and reject reasons, not other Head Office reasons |
+| P19 | Admin lists have no paging |
+
+## Open: needs the bank or business owner
+
+| ID | Topic | Current handling | Blocks |
+|---|---|---|---|
+| D2 | Print failure. Master: no retry or reprint. Prototype: retry the same range | Build the v1.5 rule: `PRINT_EXCEPTION`, range quarantined. Do not change or invent a policy | Production printing |
+| B1 | Serial format and opening values (101 assumed) | Use 101 in non-production | Production use |
+| B2 | Stationery, dimensions and coordinates | Template marked uncalibrated. A stationery reference is needed in `docs/` before Phase 6 | Phase 6 layout; production printing |
+| B3 | MICR encoding, ink and equipment | Not implemented until specified | Production printing |
+| B4 | Account and transaction code mappings | Left unconfigured | Production printing |
+| B5 | Printer and print-room procedure | None | Production printing |
+| B6 | Failed-sheet quarantine and destruction procedure | None | Production printing |

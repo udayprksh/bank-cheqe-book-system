@@ -1,0 +1,163 @@
+from datetime import datetime
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import DateTime
+
+from app.domain.requests import MAX_BOOKS, MIN_BOOKS, RequestStatus
+from app.infrastructure.database import Base
+
+TIMESTAMP = DateTime(timezone=True)
+
+
+class RoleRecord(Base):
+    __tablename__ = "roles"
+
+    code: Mapped[str] = mapped_column(String(10), primary_key=True)
+    name: Mapped[str] = mapped_column(String(50))
+
+
+class Branch(Base):
+    __tablename__ = "branches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    branch_code: Mapped[str] = mapped_column(String(10), unique=True)
+    branch_name: Mapped[str] = mapped_column(String(100))
+    address_line1: Mapped[str] = mapped_column(String(150))
+    address_line2: Mapped[str | None] = mapped_column(String(150))
+    city: Mapped[str] = mapped_column(String(60))
+    district: Mapped[str] = mapped_column(String(60))
+    state: Mapped[str] = mapped_column(String(60))
+    pin_code: Mapped[str] = mapped_column(String(10))
+    # No format is enforced until the bank supplies the MICR specification.
+    micr_code: Mapped[str | None] = mapped_column(String(20))
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("status IN ('ACTIVE', 'INACTIVE', 'LOCKED')", name="status"),
+        CheckConstraint("(role_code = 'BRANCH') = (branch_id IS NOT NULL)", name="branch_scope"),
+        CheckConstraint("username = lower(username)", name="username_lowercase"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role_code: Mapped[str] = mapped_column(ForeignKey("roles.code"))
+    branch_id: Mapped[int | None] = mapped_column(ForeignKey("branches.id"))
+    status: Mapped[str] = mapped_column(String(10), default="ACTIVE")
+    failed_login_count: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
+
+    branch: Mapped[Branch | None] = relationship()
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    # SHA-256 of the cookie token. The token itself is never stored.
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    last_seen_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+
+    user: Mapped[User] = relationship()
+
+
+class ChequeBookProduct(Base):
+    __tablename__ = "cheque_book_products"
+    __table_args__ = (
+        UniqueConstraint("product_code", "leaves_count", name="uq_cheque_book_products_code_leaves"),
+        CheckConstraint("product_code IN ('SB', 'CA', 'CC', 'OD')", name="product_code"),
+        CheckConstraint("leaves_count IN (20, 25, 50, 100)", name="leaves_count"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_code: Mapped[str] = mapped_column(String(2))
+    product_name: Mapped[str] = mapped_column(String(50))
+    leaves_count: Mapped[int]
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class AuditEvent(Base):
+    """Append-only. A database trigger rejects update, delete and truncate."""
+
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    event_type: Mapped[str] = mapped_column(String(50), index=True)
+    entity_type: Mapped[str] = mapped_column(String(50))
+    entity_id: Mapped[str | None] = mapped_column(String(50))
+    reason: Mapped[str | None] = mapped_column(String(500))
+    before_json: Mapped[dict | None] = mapped_column(JSONB)
+    after_json: Mapped[dict | None] = mapped_column(JSONB)
+    ip_address: Mapped[str | None] = mapped_column(String(45))
+    correlation_id: Mapped[str | None] = mapped_column(String(64))
+    occurred_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now(), index=True)
+
+
+class ChequeBookRequest(Base):
+    __tablename__ = "cheque_book_requests"
+    __table_args__ = (
+        CheckConstraint("account_type IN ('SB', 'CA', 'CC', 'OD')", name="account_type"),
+        CheckConstraint(f"book_count BETWEEN {MIN_BOOKS} AND {MAX_BOOKS}", name="book_count"),
+        CheckConstraint("leaves_per_book IN (20, 25, 50, 100)", name="leaves_per_book"),
+        CheckConstraint(
+            "status IN (" + ", ".join(f"'{s}'" for s in RequestStatus) + ")", name="status"
+        ),
+        CheckConstraint("authorization_verified", name="attested"),
+        Index("ix_cheque_book_requests_branch_submitted", "branch_id", "submitted_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_no: Mapped[str] = mapped_column(String(20), unique=True)
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    customer_name: Mapped[str] = mapped_column(String(120))
+    encrypted_account_no: Mapped[bytes] = mapped_column(LargeBinary)
+    account_no_hash: Mapped[str] = mapped_column(String(64), index=True)
+    account_last4: Mapped[str] = mapped_column(String(4))
+    account_type: Mapped[str] = mapped_column(String(2))
+    book_count: Mapped[int]
+    leaves_per_book: Mapped[int]
+    remarks: Mapped[str | None] = mapped_column(String(500))
+    authorization_verified: Mapped[bool]
+    authorization_reference: Mapped[str | None] = mapped_column(String(100))
+    cbs_checked_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    status: Mapped[str] = mapped_column(String(40))
+    version: Mapped[int] = mapped_column(default=1)
+    submitted_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+
+    branch: Mapped[Branch] = relationship()
+    history: Mapped[list["RequestHistory"]] = relationship(order_by="RequestHistory.id")
+
+
+class RequestHistory(Base):
+    """Append-only, enforced by a database trigger."""
+
+    __tablename__ = "request_history"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"), index=True)
+    from_status: Mapped[str | None] = mapped_column(String(40))
+    to_status: Mapped[str] = mapped_column(String(40))
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    reason: Mapped[str | None] = mapped_column(String(500))
+    correlation_id: Mapped[str | None] = mapped_column(String(64))
+    occurred_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
+
+    actor: Mapped[User] = relationship()

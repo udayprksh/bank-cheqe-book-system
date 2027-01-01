@@ -1,0 +1,99 @@
+# Test Results
+
+## Current position (2027-01-01)
+
+The Phase 4 results below are the latest. No application or test code changed after those runs.
+
+**Outstanding bugs:** no failing tests and no known functional bugs.
+
+**Known issues and gaps**
+- At about 1200px wide, the Admin tables need sideways scrolling to show Status and Action. The
+  request number also opens the request.
+- Backend tests show one deprecation warning about `httpx`.
+- Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
+  machine. There is no CI.
+- Phase 4 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 4 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds Admin access, filters, transitions, reasons, audit, duplicates, dashboard, two simultaneous decisions) | 85 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 24 passed |
+| End to end: `npm run e2e` (includes return → correct → resubmit → approve) | 5 passed |
+| Docker: rebuild (no new migration) | Healthy; no errors in the backend log |
+| Browser: Admin dashboard, All Branch Requests and review popup | Checked; no decision was made |
+
+**Changed during the phase:** the request number now opens the request, because the View button can be
+off-screen in the wider Admin tables.
+
+**Limits of this testing**
+- "No serials allocated" holds because no serial tables exist yet. It is tested again in Phase 5.
+- Printing, verification, dispatch and receipt counts were tested by setting statuses directly.
+- Large request volumes, and phone and tablet widths, were not checked.
+- The browser check left the sample request `CBR-2027-000001` in `UNDER_REVIEW`.
+
+## Phase 3 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds submission, validation, encryption, branch isolation, duplicates, dashboard, resubmission, append-only history) | 63 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 17 passed |
+| End to end: `npm run e2e` (own servers, test database) | 4 passed |
+| Docker: migration `0003` on the existing database | Applied; no errors in the backend log |
+| Browser: new request, history, details and dashboard compared with the prototype | Layout matches |
+
+**Fixed during the phase:** link buttons were underlined and the search box cut off its hint.
+
+**Limits of this testing**
+- Returning a request is an Admin action from Phase 4. Correct-and-resubmit is tested by setting the
+  status directly, so it cannot yet be tried by hand.
+- Phone and tablet widths were not checked.
+- Dispatch and receipt screens are empty until Phase 8.
+- The browser check added one sample request (`Sample Customer`) to the development database.
+
+## Phase 2 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (auth, sessions, lockout, roles, branch scope, audit immutability, migrations, reference data) | 36 passed, 1 warning (the `httpx` notice from Phase 1) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 9 passed |
+| End to end: `npm run e2e` against the Docker stack | 3 passed |
+| Docker: migration `0002` on the existing Phase 1 database | Applied |
+| Docker: backend restart | Demo data not duplicated |
+| Command line: deactivate and reactivate a user; demo seed with `APP_ENV=production` | Worked; seed refused |
+| Browser: login, both dashboards, logout compared with the prototype | Layout and menus match |
+
+**Fixed during the phase:** four access tests first used routes outside the cookie's `/api` path.
+
+**Limits of this testing**
+- No business records exist yet, so branch isolation is tested through test-only routes. Isolation of
+  real records is tested in Phase 3.
+- Phone and tablet widths were not checked.
+
+## Phase 1 — 2027-01-01
+
+Environment: macOS, Python 3.13, Node 24, PostgreSQL 16 in Docker.
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (health, database health, errors, migration up/down/up) | 8 passed, 1 warning |
+| Frontend: `npm run typecheck` | Passed |
+| Frontend: `npm test` (Vitest, 3 runs) | 3 passed each run |
+| Frontend: `npm run build` | Passed |
+| End to end: `npm run e2e` (Chromium, backend and frontend run locally) | 1 passed |
+| Docker: build and start from an empty database volume | All three services came up |
+| Docker: migration at `0001`, test database created | Confirmed |
+| Docker: frontend-to-API-to-database call through `localhost:5173` | HTTP 200 |
+| Docker: database stopped, then restarted | 503 with standard error, then 200 |
+
+**Warning:** Starlette says its test client's use of `httpx` is deprecated in favour of `httpx2`. Tests
+pass. `httpx` is kept because it is in the approved stack.
+
+**Fixed during the phase:** one Vitest test asserted before the second status had loaded.
+
+**Not tested:** a setup from a fresh clone on another machine. There is no CI pipeline; none is in the
+Phase 1 tasks.
