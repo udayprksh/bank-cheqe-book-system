@@ -1,11 +1,16 @@
 from datetime import datetime, timedelta
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 
 from app.application.requests import BANK_TIMEZONE
 from app.domain.requests import ADMIN_DASHBOARD_GROUPS
-from app.infrastructure.models import AuditEvent, ChequeBookRequest
+from app.infrastructure.models import (
+    AuditEvent,
+    ChequeBookRequest,
+    SerialAssignment,
+    SerialSequenceControl,
+)
 
 BRANCH = "/api/v1/branch/requests"
 URL = "/api/v1/admin/requests"
@@ -134,11 +139,9 @@ def test_approve_makes_print_ready_without_serials(make, admin, db):
     assert body["status"] == "PRINT_READY"
     assert history(body) == ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "PRINT_READY"]
     assert count_events(db, "REQUEST_APPROVED") == 1
-    # No serial or print tables exist before Phase 5, so nothing can have been allocated.
-    tables = db.execute(
-        text("SELECT tablename FROM pg_tables WHERE tablename LIKE '%serial%'")
-    ).all()
-    assert tables == []
+    # Approval assigns nothing: the ledger stays empty and neither counter moves.
+    assert db.scalar(select(func.count()).select_from(SerialAssignment)) == 0
+    assert set(db.scalars(select(SerialSequenceControl.next_serial))) == {101}
 
 
 def test_approval_needs_confirmation_and_review(make, admin):

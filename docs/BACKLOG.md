@@ -11,8 +11,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 1 | Project setup and database foundation | Health check only | Approved |
 | 2 | Login, roles and master data | Login, header, sidebar, footer | Approved |
 | 3 | Branch User screens | Dashboard, New Request, History, Details, Dispatch & Receipt (empty) | Approved |
-| 4 | Admin dashboard and request review | Admin Dashboard, All Requests, Review, Details | Awaiting approval |
-| 5 | Global serial control and ledger | Global Serial Control, Allocation History | Not started |
+| 4 | Admin dashboard and request review | Admin Dashboard, All Requests, Review, Details | Approved |
+| 5 | Global serial control and ledger | Global Serial Control, Allocation History | Awaiting approval |
 | 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Not started |
 | 7 | Print outcome and verification | Print Verification | Not started |
 | 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Not started |
@@ -97,12 +97,12 @@ backend, and approval allocates nothing.
 ## Phase 5 — Global serial control and assignment ledger
 
 **Tasks**
-- [ ] `SB` and `CA_FAMILY` rows, next serial 101; product-to-group mapping
-- [ ] Allocator service using one transaction and `SELECT ... FOR UPDATE`
-- [ ] One ledger row per book; allocation columns immutable, only lifecycle status may change
-- [ ] Database constraint against overlapping ranges
-- [ ] Global Serial Control and Allocation History screens
-- [ ] Concurrency tests on PostgreSQL
+- [x] `SB` and `CA_FAMILY` rows, next serial 101; product-to-group mapping
+- [x] Allocator service using one transaction and `SELECT ... FOR UPDATE`
+- [x] One ledger row per book; allocation columns immutable, only lifecycle status may change
+- [x] Database constraint against overlapping ranges
+- [x] Global Serial Control and Allocation History screens
+- [x] Concurrency tests on PostgreSQL
 
 **API:** `/api/v1/admin/serial-sequences`. **Tables:** `serial_sequence_controls`,
 `serial_assignment_ledger`.

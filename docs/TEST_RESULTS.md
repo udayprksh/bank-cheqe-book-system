@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 4 results below are the latest. No application or test code changed after those runs.
+The Phase 5 results below are the latest.
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -12,7 +12,25 @@ The Phase 4 results below are the latest. No application or test code changed af
 - Backend tests show one deprecation warning about `httpx`.
 - Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
   machine. There is no CI.
-- Phase 4 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Phase 5 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 5 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds ranges, shared `CA_FAMILY` counter, rollback, database refusal of edits, deletes, backward moves and overlaps, pause/resume, access, simultaneous allocations) | 106 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 28 passed |
+| End to end: `npm run e2e` (adds pause and resume) | 6 passed |
+| Docker: rebuild with migration `0004` on the existing database | Healthy |
+| Browser: Global Serial Control at desktop width | Checked; nothing was paused |
+
+**Fixed during the phase:** a foreign key name was longer than PostgreSQL allows.
+
+**Limits of this testing**
+- Nothing in the app can allocate until Phase 7, so allocation is tested by calling the service
+  directly, and the history table with rows is tested only with sample data.
+- Concurrency was tested with 12 simultaneous allocations on one machine, not under sustained load.
 
 ## Phase 4 — 2027-01-01
 

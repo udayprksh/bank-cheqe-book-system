@@ -8,6 +8,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { AdminDashboardPage } from '../pages/admin/DashboardPage'
 import { AllRequestsPage } from '../pages/admin/AllRequestsPage'
 import { ReviewPage } from '../pages/admin/ReviewPage'
+import { SerialControlPage } from '../pages/admin/SerialControlPage'
 import { DashboardPage } from '../pages/branch/DashboardPage'
 import { DispatchesPage, ReceiptPage } from '../pages/branch/DispatchPages'
 import { HelpPage } from '../pages/branch/HelpPage'
@@ -28,6 +29,7 @@ const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> 
   '/admin/dashboard': AdminDashboardPage,
   '/admin/review': ReviewPage,
   '/admin/requests': AllRequestsPage,
+  '/admin/sequence': SerialControlPage,
 }
 
 function page(screen: Screen) {

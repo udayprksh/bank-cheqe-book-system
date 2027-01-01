@@ -44,7 +44,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P11 | Account numbers use AES-256-GCM with keys from the environment (adds the `cryptography` package) |
 | P12 | Details open in a popup as in the prototype. Correcting a returned request has its own page, which the prototype lacks |
 
-## Implementation choices in Phase 4, awaiting owner confirmation
+## Implementation choices in Phase 4, accepted with the Phase 4 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -55,6 +55,14 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P17 | Head Office sees only the last 4 account digits during review. If reviewers need the full number, add a reveal that is audited each time |
 | P18 | A branch sees return and reject reasons, not other Head Office reasons |
 | P19 | Admin lists have no paging |
+
+## Implementation choices in Phase 5, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P20 | Pause and resume each need a reason, which is audited. The prototype has no reason field |
+| P21 | Allocation History is a section of Global Serial Control, as the prototype has one menu item. No filters or paging |
+| P22 | The counter is labelled "Last Allocated Serial" (Master), not the prototype's "Last Approved Serial", and the prototype's retry wording is left out |
 
 ## Open: needs the bank or business owner
 

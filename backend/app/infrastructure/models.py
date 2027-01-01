@@ -161,3 +161,63 @@ class RequestHistory(Base):
     occurred_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
 
     actor: Mapped[User] = relationship()
+
+
+class SerialSequenceControl(Base):
+    """One row per global sequence. A trigger stops it moving backwards or being removed."""
+
+    __tablename__ = "serial_sequence_controls"
+    __table_args__ = (
+        CheckConstraint("sequence_group IN ('SB', 'CA_FAMILY')", name="group"),
+        CheckConstraint(
+            "next_serial >= 101 AND next_serial = last_allocated_serial + 1", name="serials"
+        ),
+    )
+
+    sequence_group: Mapped[str] = mapped_column(String(10), primary_key=True)
+    serial_format: Mapped[str | None] = mapped_column(String(50))
+    last_allocated_serial: Mapped[int] = mapped_column(BigInteger)
+    next_serial: Mapped[int] = mapped_column(BigInteger)
+    active: Mapped[bool]
+    version: Mapped[int]
+    updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
+
+    updated_by_user: Mapped[User | None] = relationship()
+
+
+class SerialAssignment(Base):
+    """One row per cheque book. A trigger allows only allocation_status to change."""
+
+    __tablename__ = "serial_assignment_ledger"
+    # Range, group and overlap constraints are defined in migration 0004.
+    __table_args__ = (
+        UniqueConstraint(
+            "request_id", "book_sequence", name="uq_serial_assignment_ledger_request_book"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    assignment_no: Mapped[str] = mapped_column(String(20), unique=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"))
+    book_sequence: Mapped[int]
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
+    account_reference: Mapped[str] = mapped_column(String(64))
+    masked_account_no: Mapped[str] = mapped_column(String(20))
+    account_type: Mapped[str] = mapped_column(String(2))
+    sequence_group: Mapped[str] = mapped_column(
+        ForeignKey(
+            "serial_sequence_controls.sequence_group",
+            name="fk_serial_assignment_ledger_sequence_group",
+        )
+    )
+    serial_start: Mapped[int] = mapped_column(BigInteger)
+    serial_end: Mapped[int] = mapped_column(BigInteger)
+    leaves_count: Mapped[int]
+    allocated_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    allocated_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
+    allocation_status: Mapped[str] = mapped_column(String(10))
+
+    request: Mapped[ChequeBookRequest] = relationship()
+    branch: Mapped[Branch] = relationship()
+    allocated_by_user: Mapped[User] = relationship()

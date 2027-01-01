@@ -16,6 +16,10 @@ const STYLES: Record<string, string> = {
   DISPATCHED: 'st-dispatched',
   RECEIVED: 'st-received',
   COMPLETED: 'st-received',
+  // Sequence control and ledger rows.
+  ACTIVE: 'st-printed',
+  PAUSED: 'st-failed',
+  ALLOCATED: 'st-prepared',
 }
 
 export function StatusBadge({ status }: { status: string }) {

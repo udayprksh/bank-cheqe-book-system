@@ -15,13 +15,13 @@ def test_upgrade_downgrade_upgrade():
     config = Config(ALEMBIC_INI)
 
     command.upgrade(config, "head")
-    assert current_revision() == "0003"
+    assert current_revision() == "0004"
 
     command.downgrade(config, "base")
     assert current_revision() is None
 
     command.upgrade(config, "head")
-    assert current_revision() == "0003"
+    assert current_revision() == "0004"
 
 
 def test_models_match_the_migrations():

@@ -93,6 +93,7 @@ button{cursor:pointer}
 .notice.warn{background:#fff8e8;border-color:#f5dfad;color:#7d5a12}
 .notice.success{background:#effaf4;border-color:#cbead7;color:#236a42}
 .grid-2{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}
+.grid-2.equal{grid-template-columns:1fr 1fr}
 .detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .detail-item{padding:10px;background:#f7f9fc;border-radius:8px}
 .detail-label{font-size:10px;color:#77869a;margin-bottom:5px}
@@ -151,7 +152,7 @@ button{cursor:pointer}
 @media(max-width:1050px){.sidebar{width:210px}
 .main{padding:18px}
 .kpis{grid-template-columns:repeat(3,1fr)}
-.grid-2{grid-template-columns:1fr}
+.grid-2,.grid-2.equal{grid-template-columns:1fr}
 .topbar{padding:0 15px}
 .brand-title{font-size:15px}
 }
