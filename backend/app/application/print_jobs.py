@@ -43,10 +43,14 @@ class InvalidOutcome(Exception):
     pass
 
 
-def print_once_blocker() -> str | None:
-    """Production output is off, so outside development nothing may be consumed."""
+def print_once_blocker(request: ChequeBookRequest) -> str | None:
+    """Why the authorization may not be consumed now, so that nothing is used up in vain."""
+    # Production output is off, so outside development nothing may be consumed.
     if get_settings().app_env == "production" and not PRODUCTION_OUTPUT_ENABLED:
         return "Production printing is disabled"
+    # From Branch Master only. It is never derived from the IFSC or typed at printing.
+    if not (request.branch.micr_code or "").strip():
+        return "The branch has no MICR code in Branch Master"
     return None
 
 
@@ -158,7 +162,7 @@ def consume_authorization(
             raise RequestConflict("This request has changed. Reload it and try again")
         if request.status != RequestStatus.PRINT_READY:
             raise PrintRefused("Only a print-ready request can be printed")
-        if blocker := print_once_blocker():
+        if blocker := print_once_blocker(request):
             raise PrintRefused(blocker)
         # Fail now, while nothing is consumed, if the account number cannot be read.
         account_crypto.decrypt(request.encrypted_account_no)

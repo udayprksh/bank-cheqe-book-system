@@ -4,7 +4,7 @@ import { signIn } from './helpers'
 
 test('Print Once, record the outcome and verify, with no way to print again', async ({ page }) => {
   const stamp = String(Date.now())
-  const customer = `E2E Once ${stamp}`
+  const customer = `E2E Once ${stamp.slice(-8)}`
   const account = `8${stamp.slice(-11)}`
   const dialog = page.getByRole('dialog')
 

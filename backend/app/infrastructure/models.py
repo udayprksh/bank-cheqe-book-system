@@ -101,10 +101,10 @@ class AuditEvent(Base):
     __tablename__ = "audit_events"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     event_type: Mapped[str] = mapped_column(String(50), index=True)
     entity_type: Mapped[str] = mapped_column(String(50))
-    entity_id: Mapped[str | None] = mapped_column(String(50))
+    entity_id: Mapped[str | None] = mapped_column(String(50), index=True)
     reason: Mapped[str | None] = mapped_column(String(500))
     before_json: Mapped[dict | None] = mapped_column(JSONB)
     after_json: Mapped[dict | None] = mapped_column(JSONB)
@@ -141,7 +141,7 @@ class ChequeBookRequest(Base):
     authorization_verified: Mapped[bool]
     authorization_reference: Mapped[str | None] = mapped_column(String(100))
     cbs_checked_at: Mapped[datetime] = mapped_column(TIMESTAMP)
-    status: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(40), index=True)
     version: Mapped[int] = mapped_column(default=1)
     submitted_at: Mapped[datetime] = mapped_column(TIMESTAMP)
 
@@ -204,7 +204,7 @@ class SerialAssignment(Base):
     assignment_no: Mapped[str] = mapped_column(String(20), unique=True)
     request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"))
     book_sequence: Mapped[int]
-    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), index=True)
     account_reference: Mapped[str] = mapped_column(String(64))
     masked_account_no: Mapped[str] = mapped_column(String(20))
     account_type: Mapped[str] = mapped_column(String(2))
@@ -344,16 +344,16 @@ class ChequeBook(Base):
     __tablename__ = "cheque_books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"))
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"), index=True)
     serial_assignment_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("serial_assignment_ledger.id", name="fk_cheque_books_serial_assignment_id"),
         unique=True,
     )
-    print_job_id: Mapped[int] = mapped_column(ForeignKey("print_jobs.id"))
+    print_job_id: Mapped[int] = mapped_column(ForeignKey("print_jobs.id"), index=True)
     verification_id: Mapped[int | None] = mapped_column(ForeignKey("print_verifications.id"))
     book_status: Mapped[str] = mapped_column(String(10))
-    dispatch_id: Mapped[int | None] = mapped_column(ForeignKey("dispatches.id"))
+    dispatch_id: Mapped[int | None] = mapped_column(ForeignKey("dispatches.id"), index=True)
     received_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
 
     assignment: Mapped[SerialAssignment] = relationship()
@@ -367,7 +367,7 @@ class Dispatch(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     dispatch_no: Mapped[str] = mapped_column(String(20), unique=True)
     slip_no: Mapped[str] = mapped_column(String(20), unique=True)
-    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), index=True)
     delivery_address_snapshot: Mapped[list] = mapped_column(JSONB)
     status: Mapped[str] = mapped_column(String(10))
     version: Mapped[int]

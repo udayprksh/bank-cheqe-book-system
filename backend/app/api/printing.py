@@ -130,7 +130,7 @@ def job_details(request_id: int, session: Session = Depends(get_session)) -> Job
         production_output_enabled=PRODUCTION_OUTPUT_ENABLED,
         production_blockers=printing.production_blockers(r, config),
         version=r.version,
-        print_once_blocker=print_jobs.print_once_blocker()
+        print_once_blocker=print_jobs.print_once_blocker(r)
         or (None if printing.sequence_for(session, r).active else "The sequence is paused"),
     )
 

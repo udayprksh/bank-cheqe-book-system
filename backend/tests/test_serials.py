@@ -6,6 +6,7 @@ from app.application import audit, requests, review, serials
 from app.domain.requests import RequestStatus
 from app.domain.serials import SequenceGroup, book_ranges, group_for
 from app.infrastructure.models import AuditEvent, SerialAssignment, User
+from tests.conftest import elevated
 
 URL = "/api/v1/admin/serial-sequences"
 ORIGIN = audit.Origin()
@@ -121,7 +122,7 @@ def test_a_rolled_back_allocation_consumes_nothing(db):
 def test_the_database_refuses_tampering_and_overlap(db, statement):
     allocate(db, print_ready(db))
 
-    with pytest.raises(DBAPIError):
+    with elevated(db), pytest.raises(DBAPIError):
         with db.begin_nested():
             db.execute(text(statement))
 

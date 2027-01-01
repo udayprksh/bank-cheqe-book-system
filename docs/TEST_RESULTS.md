@@ -2,16 +2,15 @@
 
 ## Current position (2027-01-01)
 
-The Phase 10 results below are the latest. They cover the code in commit `4a99d2b`. Tests were not rerun
-for the final handover; no code has changed since that commit.
+The database hardening results below are the latest. They cover uncommitted code.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
-| Backend | 173 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Backend | 236 passed, 0 failed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
 | Frontend | 43 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
 | End to end | 9 passed | `npm run e2e` (`frontend/`) |
 
-**Manual UAT has not been run.**
+**Manual UAT has not been recorded.**
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -23,6 +22,31 @@ for the final handover; no code has changed since that commit.
 - The end-to-end database is not emptied between runs; `pytest` empties it.
 - Not checked: phone and tablet widths, large request volumes, setup on another machine. There is no CI.
 - UAT is outstanding (`UAT_CHECKLIST.md`). All known issues are in `PRODUCTION_READINESS.md`.
+
+## Database hardening — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest`, application code holding only `cheque_runtime` rights | 236 passed (63 new), 1 warning |
+| Real login as `cheque_runtime`: 22 forbidden statements (triggers, schema, roles, deletes) | All refused |
+| Integrity changes attempted as administrator | All refused by the intended rule (messages checked) |
+| Frontend: typecheck, tests, build | Passed; 43 tests; bundle size warning |
+| End to end, backend running as `cheque_runtime` | 9 passed |
+| Copy of development data (from backup): 0007 → 0014 → 0007 → 0014 | Row counts and contents of key tables unchanged; models match |
+| Development database upgraded to 0014 | Healthy; application connects as `cheque_runtime`; existing records kept |
+| Production-like stack from empty, self-signed certificate: browser run, backup, restore, browser run | Passed; ownership and permissions the same after restore |
+
+**Failed during the work, then fixed**
+- The account setup query failed on first run (a placeholder escaping error).
+- Six existing tests did things the application account may not do; they now do them as administrator.
+- Five end-to-end tests failed because their test customer names held a 13-digit timestamp, which the
+  free-text rule refuses. The test data was shortened; the rule was not changed.
+
+**Not tested:** upgrade of a real server, large data volumes, and concurrent load with the new triggers
+beyond the existing concurrency tests.
+
+**Development data:** backup taken before the upgrade, outside the repository, in
+`~/bank-cheque-backups/`. It predates the Print Once made in the application during this work.
 
 ## Phase 10 — 2027-01-01
 

@@ -13,7 +13,7 @@ dispatch and receipt have nothing to act on until printing is approved and enabl
 |---|---|
 | `web` | nginx: HTTPS, the built screens, forwards `/api`. The only published ports (443, and 80 which redirects) |
 | `backend` | FastAPI, not published |
-| `migrate` | Applies database migrations, then exits |
+| `migrate` | Creates the database accounts, applies migrations, then exits |
 | `db` | PostgreSQL 16, not published |
 
 ## Requirements
@@ -32,7 +32,8 @@ All commands run from the repository root on the server.
 cp deployment/production/.env.example deployment/production/.env && chmod 600 deployment/production/.env
 ```
 
-3. Fill it in. Each key is the output of `openssl rand -base64 32`. Store a copy of both keys in the
+3. Fill it in, with a different password for each of the three database accounts: administrator, owner
+   and application (`openssl rand -hex 24`). The backend receives only the application password. Each key is the output of `openssl rand -base64 32`. Store a copy of both keys in the
    bank's secret store, apart from the database backups. **A lost key means stored account numbers
    cannot be read; there is no key rotation.**
 4. Put `server.crt` (with its chain) and `server.key` in the folder named by `TLS_CERT_DIR`.
@@ -71,6 +72,9 @@ Do not run `seed-demo`; it is refused in production.
   Kept as 10 files of 20 MB per service.
 - **There is no password change or reset.** See the readiness checklist.
 
+- **Change a database password** (owner or application): edit `.env` and run the `up -d --wait` command.
+  The administrator password is changed in PostgreSQL first, then in `.env`.
+
 ## Backup
 
 Run daily from the scheduler, to storage off the server:
@@ -92,6 +96,7 @@ account numbers: protect it. It does not hold the keys or `.env`.
 deployment/production/restore.sh /path/to/backups/cheque-<time>.dump /path/to/backups
 ```
 
+Restore onto a server where the stack has been started once, so that the database accounts exist.
 The script asks for confirmation, saves the current database first, restores, **pauses both serial
 sequences**, ends all sessions, records `DATABASE_RESTORED` in the audit history and restarts.
 

@@ -14,8 +14,9 @@ Docker Desktop. To run outside Docker or run tests: Python 3.13 and Node 24.
 cp .env.example .env
 ```
 
-Set `POSTGRES_PASSWORD`, `ACCOUNT_ENCRYPTION_KEY` and `ACCOUNT_HASH_KEY` in `.env` before starting.
-Each key is the output of `openssl rand -base64 32`. Account numbers stored with a lost or changed key
+Set the three database passwords, `ACCOUNT_ENCRYPTION_KEY` and `ACCOUNT_HASH_KEY` in `.env` before
+starting. An `.env` made before database hardening needs the `POSTGRES_OWNER_*` and `POSTGRES_APP_*`
+lines from `.env.example`. Each key is the output of `openssl rand -base64 32`. Account numbers stored with a lost or changed key
 cannot be read. `.env` is not committed. Keep
 `APP_ENV=development` for local use.
 
@@ -29,7 +30,8 @@ docker compose up -d --build --wait
 - API documentation: http://localhost:8000/api/docs
 - PostgreSQL: `localhost:5433`
 
-The backend applies migrations and adds the demo logins when it starts. Source changes under `frontend/src` reload
+The `migrate` service creates the database accounts and applies migrations; the backend then adds the
+demo logins. Source changes under `frontend/src` reload
 automatically; for backend or dependency changes, run the command again.
 
 ```bash
@@ -57,7 +59,7 @@ Backend, from `backend/`:
 ```bash
 python3.13 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/alembic upgrade head
+.venv/bin/python -m app.db_setup
 .venv/bin/python -m app.cli seed-demo
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
@@ -121,7 +123,10 @@ npm run e2e
 
 | Variable | Meaning |
 |---|---|
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Database credentials and name |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database administrator: account setup and backups only |
+| `POSTGRES_OWNER_USER`, `POSTGRES_OWNER_PASSWORD` | Owns the tables; runs migrations |
+| `POSTGRES_APP_USER`, `POSTGRES_APP_PASSWORD` | Restricted account the application uses |
+| `POSTGRES_DB` | Database name |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | Used outside Docker (default `localhost:5433`) |
 | `LOG_LEVEL` | Backend log level |
 | `ACCOUNT_ENCRYPTION_KEY`, `ACCOUNT_HASH_KEY` | Encrypt account numbers and match duplicates |

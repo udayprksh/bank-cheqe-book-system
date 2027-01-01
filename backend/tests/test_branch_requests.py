@@ -6,6 +6,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.infrastructure import account_crypto
 from app.infrastructure.models import AuditEvent, ChequeBookRequest, RequestHistory
+from tests.conftest import elevated
 
 URL = "/api/v1/branch/requests"
 ACCOUNT = "1112345678901"
@@ -106,7 +107,8 @@ def test_attestation_cannot_be_omitted(branch1):
 
 
 def test_inactive_product_is_refused(branch1, db):
-    db.execute(text("UPDATE cheque_book_products SET active = false WHERE product_code = 'OD'"))
+    with elevated(db):
+        db.execute(text("UPDATE cheque_book_products SET active = false WHERE product_code = 'OD'"))
     db.commit()
 
     assert branch1.post(URL, json=payload(account_type="OD")).status_code == 422
@@ -214,5 +216,6 @@ def test_history_is_append_only(branch1, db):
     branch1.post(URL, json=payload())
     assert db.scalar(select(RequestHistory))
 
-    with pytest.raises(DBAPIError, match="append-only"):
-        db.execute(text("DELETE FROM request_history"))
+    with elevated(db), pytest.raises(DBAPIError, match="append-only"):
+        with db.begin_nested():
+            db.execute(text("DELETE FROM request_history"))

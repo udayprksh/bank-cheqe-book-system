@@ -4,7 +4,7 @@ import { signIn } from './helpers'
 
 test('A verified book is dispatched, its slip printed and its receipt confirmed', async ({ page }) => {
   const stamp = String(Date.now())
-  const customer = `E2E Dispatch ${stamp}`
+  const customer = `E2E Dispatch ${stamp.slice(-8)}`
   const account = `6${stamp.slice(-11)}`
   const dialog = page.getByRole('dialog')
   const logout = () => page.getByRole('button', { name: /Logout/ }).click()

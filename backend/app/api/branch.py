@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from sqlalchemy.orm import Session
 
+from app.api import free_text
 from app.api.deps import branch_scope, origin_of, require_branch_user
 from app.api.schemas import HistoryEntry, Summary
 from app.application import requests
@@ -41,6 +42,10 @@ class RequestFields(BaseModel):
     def blank_is_none(cls, value: str | None) -> str | None:
         return (value or "").strip() or None
 
+    no_account = field_validator("customer_name", "remarks", "authorization_reference")(
+        free_text.check
+    )
+
     def details(self) -> requests.RequestDetails:
         return requests.RequestDetails(
             **{f.name: getattr(self, f.name) for f in fields(requests.RequestDetails)}
@@ -49,6 +54,13 @@ class RequestFields(BaseModel):
 
 class NewRequest(RequestFields):
     account_number: AccountNo
+
+    @model_validator(mode="after")
+    def number_only_in_its_own_field(self):
+        typed = (self.customer_name, self.remarks, self.authorization_reference)
+        if free_text.contains(self.account_number, *typed):
+            raise ValueError(free_text.MESSAGE)
+        return self
 
 
 class Resubmission(RequestFields):

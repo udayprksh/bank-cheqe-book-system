@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.api import free_text
+
 
 def error_response(
     request: Request, status: int, message: str, details: list | None = None
@@ -32,4 +34,7 @@ def register_error_handlers(app: FastAPI) -> None:
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         # Submitted values are deliberately not echoed back.
         details = [{"field": list(e["loc"]), "message": e["msg"]} for e in exc.errors()]
+        # This one is the user's to correct, so say what it is.
+        if any(free_text.MESSAGE in d["message"] for d in details):
+            return error_response(request, 422, free_text.MESSAGE, details)
         return error_response(request, 422, "Request validation failed", details)

@@ -12,7 +12,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        '.venv/bin/alembic upgrade head && .venv/bin/python -m app.cli seed-demo && .venv/bin/uvicorn app.main:app --port 8001',
+        '.venv/bin/python -m app.db_setup && .venv/bin/python -m app.cli seed-demo && .venv/bin/uvicorn app.main:app --port 8001',
       cwd: '../backend',
       env: { POSTGRES_DB: 'bank_cheque_test', APP_ENV: 'development' },
       url: `${API}/api/v1/health`,

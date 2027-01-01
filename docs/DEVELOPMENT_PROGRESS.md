@@ -4,6 +4,9 @@
 approval and UAT**. It is the last phase. The system is **not ready for production**
 (`PRODUCTION_READINESS.md`).
 
+**Database hardening** (approved corrections from `DATABASE_REVIEW.md`, not a new phase) is built and
+tested, and **approved by the owner on 2027-01-01**; not yet committed. Migrations `0008`–`0014`.
+
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
 
 - **Last approved phase:** 9.
@@ -44,7 +47,8 @@ Nothing has been deployed. Production printing is disabled.
 
 ## Database
 
-PostgreSQL, Alembic head `0007`. Phases 9 and 10 added no migration.
+PostgreSQL, Alembic head `0014`. The application connects as the restricted `cheque_runtime`; migrations
+run as `cheque_owner` (`python -m app.db_setup`).
 
 | Migration | Adds |
 |---|---|
@@ -55,6 +59,7 @@ PostgreSQL, Alembic head `0007`. Phases 9 and 10 added no migration.
 | `0005_print_configuration` | `cheque_print_templates` (uncalibrated `CHQ-3UP` v1), `cheque_print_code_mappings` (empty) |
 | `0006_print_jobs` | `print_jobs` (one per request, snapshot unchangeable), `cheque_books`, `print_verifications` (append-only), `print_job_no_seq`; `VOID` ranges stay void; used templates cannot change |
 | `0007_dispatches` | `dispatches` (forward-only), `dispatch_items`, `dispatch_slips` (both append-only), `cheque_books.dispatch_id`, `dispatch_no_seq` |
+| `0008`–`0014` | Protection triggers and lookup indexes (`DATABASE_REVIEW.md` section 9) |
 
 ## APIs (all under `/api/v1`)
 
@@ -95,18 +100,18 @@ Open:
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical; it holds Phases 1–10), pushed to `origin`; last code commit
-`4a99d2b`, followed only by documentation commits. **Not merged into `main`** (`1ac1a6b`), no pull request.
-`.DS_Store` shows as modified and is deliberately left out. Run `git status` for the current state.
+Branch `phases-1-4`, level with `origin` at `fcd219b`; **not merged into `main`**. The database review and
+hardening are **not committed**. `.DS_Store` is left out. Run `git status` for the current state.
 
 ## Environment
 
 - Run: `docker compose up -d --build --wait`, then http://localhost:5173. Demo logins are in `../README.md`.
 - `.env` is not in Git and holds the database password and account encryption keys. **Keep it:**
   without the keys, stored account numbers cannot be read.
-- Development database (checked at handover), made-up data only: `CBR-2027-000001` `UNDER_REVIEW`,
-  `-000002` (CA, 2 × 25) and `-000004` (SB, 1 × 20) `PRINT_READY`, `-000003` `REJECTED`; both sequences
-  at 101; no print jobs, so nothing to dispatch yet.
+- Development database (2027-01-01, at `0014`), made-up data only: `CBR-2027-000002` (CA, 2 × 25) is
+  `PRINT_EXCEPTION` (`PJ-2027-000001`, recorded as failed, serials void);
+  `-000001` `UNDER_REVIEW`, `-000003` `REJECTED`, `-000004` `PRINT_READY`.
+- Backup from before hardening: `~/bank-cheque-backups/`.
 - `../project-details/` must not be used.
 
 ## Exact next phase and tasks

@@ -120,6 +120,22 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P44 | Backup is a `pg_dump` file. A restore pauses both serial sequences and ends all sessions |
 | P45 | API documentation is not served in production |
 
+## Approved on 2027-01-01 (owner, after `DATABASE_REVIEW.md`)
+
+| ID | Decision |
+|---|---|
+| D16 | Harden the database: restricted application account and separate owner, integrity triggers, indexes. Print Once needs a branch MICR code, in every environment. Account numbers are refused in free text |
+| D17 | `request_attachments` and `serial_sequence_adjustments` stay deferred (D6, D7). `cheque_book_products`, `roles` and `user_sessions` stay |
+
+## Implementation choices in database hardening, accepted with its approval on 2027-01-01
+
+| ID | Choice |
+|---|---|
+| P46 | `cheque_app`, PostgreSQL's built-in first account, cannot lose superuser. It stays as administrator; the application uses `cheque_runtime` and migrations use `cheque_owner` |
+| P47 | Free text is refused if it holds 9 or more digits in a row, or digits in groups of four, and at submission if it holds the request's own account number. Tracking number, stationery batch and print location are not screened |
+| P48 | The customer name is frozen with the account details once serials are allocated |
+| P49 | Any non-empty Branch Master MICR code counts as approved until the bank gives a format or approval step |
+
 ## Open: needs the bank or business owner
 
 | ID | Topic | Current handling | Blocks |

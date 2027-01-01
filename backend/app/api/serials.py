@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api import free_text
 from app.api.deps import origin_of, require_admin
 from app.application import serials
 from app.domain.serials import GROUP_ACCOUNT_TYPES, SequenceGroup
@@ -93,6 +94,7 @@ class Change(BaseModel):
         if not value.strip():
             raise ValueError("A reason is required")
         return value.strip()
+    no_account = field_validator("reason")(free_text.check)
 
 
 @router.get("")

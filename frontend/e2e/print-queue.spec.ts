@@ -4,7 +4,7 @@ import { signIn } from './helpers'
 
 test('an approved request reaches the print queue with a sample preview', async ({ page }) => {
   const stamp = String(Date.now())
-  const customer = `E2E Print ${stamp}`
+  const customer = `E2E Print ${stamp.slice(-8)}`
   const dialog = page.getByRole('dialog')
 
   await signIn(page, 'branch1', 'Branch@123')

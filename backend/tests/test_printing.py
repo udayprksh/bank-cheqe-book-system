@@ -12,6 +12,7 @@ from app.infrastructure.models import (
     SerialSequenceControl,
 )
 from tests.test_serials import print_ready, user
+from tests.conftest import elevated
 
 URL = "/api/v1/admin/print-queue"
 
@@ -106,12 +107,14 @@ def test_codes_come_only_from_configuration_in_effect(client, sign_in, db):
         approved_by=admin.id,
         approved_at=datetime.now(UTC),
     )
-    db.add(mapping)
+    with elevated(db):
+        db.add(mapping)
     db.commit()
     sign_in("admin")
     assert client.get(f"{URL}/{request.id}").json()["account_code"] is None
 
-    mapping.effective_from = datetime(2020, 1, 1).date()
+    with elevated(db):
+        mapping.effective_from = datetime(2020, 1, 1).date()
     db.commit()
 
     body = client.get(f"{URL}/{request.id}").json()

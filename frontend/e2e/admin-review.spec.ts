@@ -17,7 +17,7 @@ async function submitAsBranch(page: Page, customer: string, account: string) {
 
 test('Head Office returns a request, the branch corrects it, Head Office approves it', async ({ page }) => {
   const stamp = String(Date.now())
-  const customer = `E2E Review ${stamp}`
+  const customer = `E2E Review ${stamp.slice(-8)}`
   const row = () => page.getByRole('row').filter({ hasText: customer })
   const dialog = page.getByRole('dialog')
 

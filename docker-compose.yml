@@ -1,6 +1,17 @@
 # Development environment. Production configuration is prepared in Phase 10.
 name: bank-cheque
 
+x-app-environment: &app-environment
+  POSTGRES_APP_USER: ${POSTGRES_APP_USER:?set in .env}
+  POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set in .env}
+  POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  APP_ENV: development
+  ACCOUNT_ENCRYPTION_KEY: ${ACCOUNT_ENCRYPTION_KEY:?set in .env}
+  ACCOUNT_HASH_KEY: ${ACCOUNT_HASH_KEY:?set in .env}
+
 services:
   db:
     image: postgres:16-alpine
@@ -20,27 +31,35 @@ services:
       timeout: 3s
       retries: 20
 
-  backend:
+  # Creates the database accounts and applies migrations, then exits.
+  migrate:
     build: ./backend
+    image: bank-cheque-backend
+    command: ["python", "-m", "app.db_setup"]
     environment:
+      <<: *app-environment
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_HOST: db
-      POSTGRES_PORT: 5432
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      APP_ENV: development
-      ACCOUNT_ENCRYPTION_KEY: ${ACCOUNT_ENCRYPTION_KEY:?set in .env}
-      ACCOUNT_HASH_KEY: ${ACCOUNT_HASH_KEY:?set in .env}
-    # Development only: migrate and add the demo logins before starting.
+      POSTGRES_OWNER_USER: ${POSTGRES_OWNER_USER:?set in .env}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    image: bank-cheque-backend
+    # Only the restricted application account: no owner or administrator password.
+    environment: *app-environment
+    # Development only: add the demo logins before starting.
     command: >
-      sh -c "alembic upgrade head && python -m app.cli seed-demo &&
+      sh -c "python -m app.cli seed-demo &&
       exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/db')"]
       interval: 5s

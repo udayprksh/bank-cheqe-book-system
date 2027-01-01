@@ -8,6 +8,7 @@ from app.application import users
 from app.domain.access import Role, UserStatus
 from app.infrastructure.models import AuditEvent, Branch, User, UserSession
 from app.infrastructure.security import hash_password, verify_password
+from tests.conftest import elevated
 
 
 def events(db, event_type: str) -> list[AuditEvent]:
@@ -170,5 +171,7 @@ def test_database_refuses_admin_with_a_branch(db):
     ],
 )
 def test_audit_events_are_append_only(db, statement):
-    with pytest.raises(DBAPIError, match="append-only"):
-        db.execute(text(statement))
+    # As the administrator: the trigger holds even past the account permissions.
+    with elevated(db), pytest.raises(DBAPIError, match="append-only"):
+        with db.begin_nested():
+            db.execute(text(statement))

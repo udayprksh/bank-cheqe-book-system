@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { signIn } from './helpers'
 
 test('a branch submits a request that no other branch can see', async ({ page }) => {
-  const customer = `E2E Customer ${Date.now()}`
+  const customer = `E2E Customer ${String(Date.now()).slice(-8)}`
   await signIn(page, 'branch1', 'Branch@123')
 
   await page.getByRole('link', { name: 'New Cheque Book Request' }).first().click()

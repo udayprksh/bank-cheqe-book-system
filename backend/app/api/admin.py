@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api import free_text
 from app.api.deps import origin_of, require_admin
 from app.api.schemas import HistoryEntry, Summary
 from app.application import review
@@ -100,6 +101,7 @@ class Decision(BaseModel):
     @classmethod
     def blank_is_none(cls, value: str | None) -> str | None:
         return (value or "").strip() or None
+    no_account = field_validator("reason")(free_text.check)
 
 
 class Approval(Decision):

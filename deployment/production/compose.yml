@@ -5,9 +5,10 @@ x-backend: &backend
   # Built once, by the backend service. migrate runs the same image.
   image: bank-cheque-prod-backend
   pull_policy: never
-  environment:
-    POSTGRES_USER: ${POSTGRES_USER:?set in .env}
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+  environment: &app-environment
+    # The restricted application account. The backend gets no other database password.
+    POSTGRES_APP_USER: ${POSTGRES_APP_USER:?set in .env}
+    POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set in .env}
     POSTGRES_DB: ${POSTGRES_DB:?set in .env}
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
@@ -45,7 +46,14 @@ services:
 
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    # Creates the database accounts and applies migrations, then exits.
+    command: ["python", "-m", "app.db_setup"]
+    environment:
+      <<: *app-environment
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_OWNER_USER: ${POSTGRES_OWNER_USER:?set in .env}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set in .env}
     depends_on:
       db:
         condition: service_healthy

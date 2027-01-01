@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api import free_text
 from app.api.deps import branch_scope, origin_of, require_admin, require_branch_user
 from app.application import dispatches
 from app.application.requests import RequestConflict
@@ -172,6 +173,7 @@ class Details(Versioned):
     remarks: str | None = Field(default=None, max_length=500)
 
     trimmed = field_validator("courier_name", "tracking_no", "remarks")(_trimmed)
+    no_account = field_validator("courier_name", "remarks")(free_text.check)
 
 
 class Handover(Versioned):
@@ -183,6 +185,7 @@ class Receipt(Versioned):
     remarks: str | None = Field(default=None, max_length=500)
 
     trimmed = field_validator("remarks")(_trimmed)
+    no_account = field_validator("remarks")(free_text.check)
 
 
 class Discrepancy(Versioned):
@@ -194,6 +197,8 @@ class Discrepancy(Versioned):
         if not value.strip():
             raise ValueError("Describe the discrepancy")
         return value.strip()
+
+    no_account = field_validator("note")(free_text.check)
 
 
 def _run(action):

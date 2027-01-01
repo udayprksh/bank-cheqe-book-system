@@ -54,7 +54,7 @@ Setup and full instructions are in `README.md`; production in `docs/DEPLOYMENT.m
 |---|---|
 | Run everything | `docker compose up -d --build --wait` (root) |
 | Database only | `docker compose up -d --wait db` (root) |
-| Migrate | `.venv/bin/alembic upgrade head` (`backend/`) |
+| Set up accounts and migrate | `.venv/bin/python -m app.db_setup` (`backend/`) |
 | New migration | `.venv/bin/alembic revision --autogenerate -m "..."` (`backend/`) |
 | Backend tests | `.venv/bin/python -m pytest` (`backend/`) |
 | Frontend checks | `npm run typecheck && npm test && npm run build` (`frontend/`) |
@@ -99,6 +99,8 @@ Setup and full instructions are in `README.md`; production in `docs/DEPLOYMENT.m
 
 ## Conventions
 
+- The app connects as a restricted database account; migrations run as the owner. A new table needs
+  an entry in `infrastructure/db_permissions.py`.
 - Protect routes with `require_admin`, `require_branch_user` or `branch_scope` (`app/api/deps.py`).
 - Non-GET requests need the `X-Requested-With: cheque-app` header; the frontend client adds it.
 - The session cookie is scoped to `/api`.

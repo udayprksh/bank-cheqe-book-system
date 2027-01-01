@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api import free_text
 from app.api.deps import origin_of, require_admin
 from app.api.printing import Sheet
 from app.application import print_jobs, serials
@@ -146,6 +147,7 @@ class Outcome(Versioned):
         return value.strip()
 
     trimmed = field_validator("remarks")(_trimmed)
+    no_account = field_validator("remarks")(free_text.check)
 
 
 class Check(Versioned):
@@ -154,6 +156,7 @@ class Check(Versioned):
     comments: str | None = Field(default=None, max_length=500)
 
     trimmed = field_validator("comments")(_trimmed)
+    no_account = field_validator("comments")(free_text.check)
 
 
 def _run(action):

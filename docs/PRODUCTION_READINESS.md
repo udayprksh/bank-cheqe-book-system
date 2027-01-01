@@ -24,7 +24,7 @@
 | [ ] RPO and RTO agreed; restore rehearsed on the hosting platform | Bank IT |
 | [ ] Hosting, network restriction and TLS certificate | Bank IT |
 | [ ] Password, MFA and session standards. There is no MFA and no password change or reset | Bank, then development |
-| [ ] Separate database accounts. The application connects as the database owner, who could disable the append-only protections | Development |
+| [ ] Custody of the database administrator and owner passwords; all three are in one `.env` file. The administrator is still a superuser and either account could disable the protections | Bank IT |
 | [ ] Encryption key custody and rotation. Rotation is not built | Bank, then development |
 | [ ] Retention rules for audit records, backups and logs | Bank |
 | [ ] Independent security review and penetration test | Bank |
@@ -38,6 +38,7 @@
 - [x] Production Docker configuration: HTTPS, security headers, no published database, Secure cookies
 - [x] Demo logins and API documentation off in production
 - [x] Branch and user loading from the command line
+- [x] Restricted database account for the application, with database protections for records
 - [x] Backup and restore scripts, tried on a local test stack
 - [x] Automated tests, and a setup from a fresh clone on the development machine
 

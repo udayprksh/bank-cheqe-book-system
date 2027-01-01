@@ -1,19 +1,22 @@
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.config import Settings, get_settings
 
 # Tests use their own database. Set before the application reads its settings.
 os.environ["POSTGRES_DB"] = f"{Settings().postgres_db.removesuffix('_test')}_test"
 os.environ["APP_ENV"] = "development"
 
-from app.infrastructure.database import get_engine, get_session  # noqa: E402
+from app.db_setup import create_accounts  # noqa: E402
+from app.infrastructure.database import get_session  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.seed import seed_demo  # noqa: E402
 
@@ -24,15 +27,43 @@ APP_HEADERS = {"X-Requested-With": "cheque-app"}
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database():
     # Start empty: end-to-end runs also use this database and leave rows behind.
+    create_accounts()
     command.downgrade(Config(ALEMBIC_INI), "base")
     command.upgrade(Config(ALEMBIC_INI), "head")
 
 
+@contextmanager
+def elevated(db):
+    """Act as the administrator, to arrange data or to attack it past the account permissions."""
+    db.execute(text("RESET ROLE"))
+    try:
+        yield db
+        db.flush()
+    finally:
+        _restrict(db)
+
+
+def _restrict(connection) -> None:
+    connection.execute(text(f'SET ROLE "{get_settings().postgres_app_user}"'))
+
+
+@pytest.fixture(scope="session")
+def admin_engine():
+    engine = create_engine(get_settings().admin_database_url)
+    yield engine
+    engine.dispose()
+
+
 @pytest.fixture
-def db():
-    """A session inside a transaction that is rolled back after the test."""
-    with get_engine().connect() as connection:
+def db(admin_engine):
+    """A session inside a transaction that is rolled back after the test.
+
+    It holds only the application account's permissions. Tests that need a real login for that
+    account are in test_database_security.py.
+    """
+    with admin_engine.connect() as connection:
         transaction = connection.begin()
+        _restrict(connection)
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             seed_demo(session)
             session.commit()
