@@ -243,3 +243,12 @@ a.nav-btn, a.btn, a.linklike { text-decoration: none; }
 /* Dispatch slip. */
 .print-paper .slip-items th,.print-paper .slip-items td{border-bottom:1px solid #e7edf4;padding:6px;font-size:10px;text-align:left;width:auto;color:inherit}
 .slip-copy{text-align:center;font-weight:800;letter-spacing:2px;border:2px solid currentColor;padding:4px;margin-bottom:10px}
+
+/* Guided tour (decision D21). Not in the prototype; never printed (.no-print). */
+.tour{position:fixed;inset:0;z-index:40}
+.tour-spot{position:fixed;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px #08172c99;pointer-events:none}
+.tour-card,.tour-offer{position:fixed;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 20px 70px #07182c55;padding:15px 16px;font-size:12px;line-height:1.5}
+.tour-card{width:min(320px,calc(100vw - 24px))}
+.tour-offer{right:18px;bottom:56px;width:min(280px,calc(100vw - 36px));border:1px solid var(--line);z-index:15}
+.tour-head,.tour-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tour-actions .inline-actions{margin-left:auto}

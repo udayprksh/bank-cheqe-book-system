@@ -134,6 +134,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | D18 | A request is printed again with the same serials, as often as needed, until Pass or Cancel. Pass locks the numbers. Cancel needs a reason and blocks them. Pass keeps the 13 checks; no second admin approves a reprint. Printer, sheet count and stationery batch are no longer recorded. Replaces the v1.5 rule of no reprint (D2) and choices P28, P29 and P30 |
 | D19 | On screen, the sample preview and the released output are shown on a scan of the stationery (`docs/cheque-book-format.jpeg`, red notes painted out). The scan is never printed. The printed data takes the same places as on screen, one sheet to a page with no margin, on the owner's report that print view differed. These places are not calibrated print coordinates |
 | D20 | Print Verification list has icon actions: Print (after a confirmation), Verify (popup with the 13 checks, Pass and Cancel Print) and Open Job. The prototype shows only Open Job here |
+| D21 | A guided onboarding tour for both roles. Not in the prototype, Master v1.5 or the SOW, so the SOW needs a change note. A new user is offered it on the dashboard; "Take the tour" in the top bar replays it. It only highlights and explains, holds no customer data and is not printed. No new library. "Already seen" is kept in the browser per username, so another computer offers it again |
 
 ## Implementation choices in database hardening, accepted with its approval on 2027-01-01
 

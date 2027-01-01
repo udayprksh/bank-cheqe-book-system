@@ -2,13 +2,13 @@
 
 ## Current position (2027-01-01)
 
-The latest results cover reprint until Pass (decision D18), not yet committed.
+The latest results cover the onboarding tour (decision D21).
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
 | Backend | 238 passed, 0 failed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
-| Frontend | 44 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
-| End to end | 9 passed | `npm run e2e` (`frontend/`) |
+| Frontend | 52 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
+| End to end | 11 passed | `npm run e2e` (`frontend/`) |
 
 **Upgrade rehearsal (2027-01-01):** on a copy of the development data, `0014` → `0015` → `0014` →
 `0015` left print jobs, ledger, requests and the audit count identical, and `alembic check` was clean.
@@ -279,3 +279,11 @@ unchanged and not re-run. Not tested: a real printer.
 ## Session removed during a request, 2027-01-01
 
 A request that raced with logout returned 500; it now returns 401. Backend: 239 passed, 1 warning.
+
+## Onboarding tour (D21), 2027-01-01
+
+Frontend typecheck passed, 52 unit tests passed (5 for the tour), build passed (bundle-size warning),
+11 end-to-end tests passed (2 new, one per role: no write requests and every step inside the window;
+the Branch one also covers keyboard, page behind not reachable, hidden in print view and not offered
+again). Checked on screen at about 1200px wide: Branch steps 1, 2 and 7, Admin steps 6 and 9. Backend
+unchanged and not re-run. Not tested: phone and tablet widths, a screen reader.
