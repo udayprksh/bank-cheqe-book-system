@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 5 results below are the latest.
+The Phase 6 results below are the latest.
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -12,7 +12,25 @@ The Phase 5 results below are the latest.
 - Backend tests show one deprecation warning about `httpx`.
 - Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
   machine. There is no CI.
-- Phase 5 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Phase 6 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 6 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds sheet counts, leaf order, blank positions, field sources, unconfigured codes, masked preview, no allocation, access, no print action) | 119 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 32 passed |
+| End to end: `npm run e2e` (adds approval to preview, and hidden when printing) | 7 passed |
+| Docker: rebuild with migration `0005` on the existing database | Healthy |
+| Browser: Print Queue, details and preview | Checked |
+
+**Fixed during the phase:** the new end-to-end test could create the same account number as another
+test, which raised the duplicate warning and failed two tests.
+
+**Limits of this testing**
+- The layout is a schematic. Nothing was measured or printed, because there is no stationery reference.
+- Hiding the preview from printing does not stop screenshots or copying.
 
 ## Phase 5 — 2027-01-01
 

@@ -56,7 +56,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P18 | A branch sees return and reject reasons, not other Head Office reasons |
 | P19 | Admin lists have no paging |
 
-## Implementation choices in Phase 5, awaiting owner confirmation
+## Implementation choices in Phase 5, accepted with the Phase 5 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -64,13 +64,22 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P21 | Allocation History is a section of Global Serial Control, as the prototype has one menu item. No filters or paging |
 | P22 | The counter is labelled "Last Allocated Serial" (Master), not the prototype's "Last Approved Serial", and the prototype's retry wording is left out |
 
+## Implementation choices in Phase 6, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P23 | The preview shows the account number masked. The full number appears only in the restricted output after Print Once |
+| P24 | Preview cheque numbers read `SAMPLE-0001` and so on, never a number that could be a serial |
+| P25 | With no stationery reference, the template has no dimensions or coordinates and the preview is a schematic, not to scale |
+| P26 | The queue follows Master v1.5 (approved requests, no job until Print Once), not the prototype's job list with retries. The sample preview is hidden when the browser prints |
+
 ## Open: needs the bank or business owner
 
 | ID | Topic | Current handling | Blocks |
 |---|---|---|---|
 | D2 | Print failure. Master: no retry or reprint. Prototype: retry the same range | Build the v1.5 rule: `PRINT_EXCEPTION`, range quarantined. Do not change or invent a policy | Production printing |
 | B1 | Serial format and opening values (101 assumed) | Use 101 in non-production | Production use |
-| B2 | Stationery, dimensions and coordinates | Template marked uncalibrated. A stationery reference is needed in `docs/` before Phase 6 | Phase 6 layout; production printing |
+| B2 | Stationery, dimensions and coordinates | Template marked uncalibrated. No stationery reference was supplied for Phase 6, so nothing is positioned in millimetres | Phase 6 layout; production printing |
 | B3 | MICR encoding, ink and equipment | Not implemented until specified | Production printing |
 | B4 | Account and transaction code mappings | Left unconfigured | Production printing |
 | B5 | Printer and print-room procedure | None | Production printing |

@@ -3,7 +3,7 @@
 Branches submit cheque book requests. Head Office reviews, allocates serials, prints, verifies and
 dispatches. The branch confirms receipt.
 
-**Status:** 10-phase sequence approved (2027-01-01). Phase 5 built, awaiting owner approval. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
+**Status:** 10-phase sequence approved (2027-01-01). Phase 6 built, awaiting owner approval. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
 
 ## Sources
 

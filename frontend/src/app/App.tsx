@@ -7,6 +7,8 @@ import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AdminDashboardPage } from '../pages/admin/DashboardPage'
 import { AllRequestsPage } from '../pages/admin/AllRequestsPage'
+import { PrintJobPage } from '../pages/admin/PrintJobPage'
+import { PrintQueuePage } from '../pages/admin/PrintQueuePage'
 import { ReviewPage } from '../pages/admin/ReviewPage'
 import { SerialControlPage } from '../pages/admin/SerialControlPage'
 import { DashboardPage } from '../pages/branch/DashboardPage'
@@ -30,6 +32,7 @@ const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> 
   '/admin/review': ReviewPage,
   '/admin/requests': AllRequestsPage,
   '/admin/sequence': SerialControlPage,
+  '/admin/print-queue': PrintQueuePage,
 }
 
 function page(screen: Screen) {
@@ -58,6 +61,7 @@ export function App() {
             )),
           )}
           {role === 'BRANCH' && <Route path="/branch/requests/:id/edit" element={<EditRequestPage />} />}
+          {role === 'ADMIN' && <Route path="/admin/print-queue/:id" element={<PrintJobPage />} />}
         </Route>
       ))}
       <Route path="*" element={<NotFoundPage />} />

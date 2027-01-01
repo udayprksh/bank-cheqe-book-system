@@ -20,6 +20,9 @@ const STYLES: Record<string, string> = {
   ACTIVE: 'st-printed',
   PAUSED: 'st-failed',
   ALLOCATED: 'st-prepared',
+  // Print template.
+  UNCALIBRATED: 'st-failed',
+  CALIBRATED: 'st-printed',
 }
 
 export function StatusBadge({ status }: { status: string }) {

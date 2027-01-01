@@ -149,6 +149,19 @@ button{cursor:pointer}
 .print-paper .footline{margin-top:25px;display:flex;justify-content:space-between;color:#6c7b8f;font-size:10px}
 .mobile-menu{display:none}
 
+a.btn{text-decoration:none;display:inline-block}
+.sheet{max-width:720px;margin:0 auto;border:1px dashed #aebed0;border-radius:10px;overflow:hidden}
+.leaf{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;min-height:190px;padding:16px;font-size:11px;color:#1b2e48}
+.leaf+.leaf{border-top:1px dashed #aebed0}
+.leaf-watermark{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;letter-spacing:8px;color:#1b2e4812;pointer-events:none}
+.leaf-address{line-height:1.5}
+.leaf-account{justify-self:start;border:1px solid #cfd9e6;border-radius:5px;padding:4px 9px}
+.leaf-customer{align-self:end;justify-self:end;font-weight:700}
+.leaf-bottom{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;border-top:1px solid #edf1f6;padding-top:8px}
+.leaf-blank{grid-row:1/-1;place-self:center;color:var(--muted)}
+/* The sample preview is for the screen only. */
+@media print{.sheet-preview{display:none!important}}
+
 @media(max-width:1050px){.sidebar{width:210px}
 .main{padding:18px}
 .kpis{grid-template-columns:repeat(3,1fr)}

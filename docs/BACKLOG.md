@@ -12,8 +12,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 2 | Login, roles and master data | Login, header, sidebar, footer | Approved |
 | 3 | Branch User screens | Dashboard, New Request, History, Details, Dispatch & Receipt (empty) | Approved |
 | 4 | Admin dashboard and request review | Admin Dashboard, All Requests, Review, Details | Approved |
-| 5 | Global serial control and ledger | Global Serial Control, Allocation History | Awaiting approval |
-| 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Not started |
+| 5 | Global serial control and ledger | Global Serial Control, Allocation History | Approved |
+| 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Awaiting approval |
 | 7 | Print outcome and verification | Print Verification | Not started |
 | 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Not started |
 | 9 | Audit history and integration | Audit History | Not started |
@@ -116,13 +116,13 @@ rows, and CA, CC and OD share one counter.
 ## Phase 6 — Central print queue and cheque preview
 
 **Tasks**
-- [ ] Print Queue and Print Job Details
-- [ ] Versioned template, coordinates in millimetres, calibration status
-- [ ] Account and transaction code configuration, left unconfigured until the bank supplies values
-- [ ] Overlay builder: field placement, three-up order, sheet count (20→7, 25→9, 50→17, 100→34)
-- [ ] Preview with clearly marked sample serials and no allocation (see D3)
-- [ ] Print-data snapshot structure (filled at authorization in Phase 7)
-- [ ] Production output disabled
+- [x] Print Queue and Print Job Details
+- [x] Versioned template, coordinates in millimetres, calibration status
+- [x] Account and transaction code configuration, left unconfigured until the bank supplies values
+- [x] Overlay builder: field placement, three-up order, sheet count (20→7, 25→9, 50→17, 100→34)
+- [x] Preview with clearly marked sample serials and no allocation (see D3)
+- [x] Print-data snapshot structure (filled at authorization in Phase 7)
+- [x] Production output disabled
 
 **API:** `/api/v1/admin/print-queue`, preview. **Tables:** `cheque_print_templates`,
 `cheque_print_code_mappings`.

@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
@@ -6,9 +7,11 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     LargeBinary,
+    Numeric,
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -221,3 +224,60 @@ class SerialAssignment(Base):
     request: Mapped[ChequeBookRequest] = relationship()
     branch: Mapped[Branch] = relationship()
     allocated_by_user: Mapped[User] = relationship()
+
+
+class ChequePrintTemplate(Base):
+    """Coordinates are millimetres and stay empty until measured on real stationery."""
+
+    __tablename__ = "cheque_print_templates"
+    __table_args__ = (
+        UniqueConstraint(
+            "template_code", "version", name="uq_cheque_print_templates_code_version"
+        ),
+        Index(
+            "uq_cheque_print_templates_one_active",
+            "active",
+            unique=True,
+            postgresql_where=text("active"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    template_code: Mapped[str] = mapped_column(String(20))
+    version: Mapped[int]
+    approved_stationery_profile: Mapped[str | None] = mapped_column(String(100))
+    leaves_per_sheet: Mapped[int]
+    sheet_width_mm: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+    sheet_height_mm: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+    orientation: Mapped[str | None] = mapped_column(String(10))
+    leaf_regions_json: Mapped[dict | None] = mapped_column(JSONB)
+    field_coordinates_json: Mapped[dict | None] = mapped_column(JSONB)
+    scaling_profile: Mapped[str | None] = mapped_column(String(100))
+    calibration_status: Mapped[str] = mapped_column(String(15))
+    active: Mapped[bool]
+    approved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    approved_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+
+
+class ChequePrintCodeMapping(Base):
+    """Bank-approved account and transaction codes. Empty until the bank supplies them."""
+
+    __tablename__ = "cheque_print_code_mappings"
+    __table_args__ = (
+        Index(
+            "uq_cheque_print_code_mappings_one_active",
+            "account_type",
+            unique=True,
+            postgresql_where=text("active"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_type: Mapped[str] = mapped_column(String(2))
+    account_code: Mapped[str] = mapped_column(String(20))
+    transaction_code: Mapped[str] = mapped_column(String(20))
+    effective_from: Mapped[date]
+    effective_to: Mapped[date | None]
+    active: Mapped[bool]
+    approved_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    approved_at: Mapped[datetime] = mapped_column(TIMESTAMP)
