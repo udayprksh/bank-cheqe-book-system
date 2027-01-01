@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 10 results below are the latest. They cover the uncommitted Phase 10 code.
+The Phase 10 results below are the latest. They cover the code in commit `4a99d2b`.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|

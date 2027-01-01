@@ -1,6 +1,6 @@
 # Development Progress
 
-**Handover 2027-01-01.** Phase 10 is built and tested, **not committed**, and **awaits the owner's
+**Handover 2027-01-01.** Phase 10 is built, tested, committed and pushed, and **awaits the owner's
 approval and UAT**. It is the last phase. The system is **not ready for production**
 (`PRODUCTION_READINESS.md`).
 
@@ -23,7 +23,7 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 | 7 | Print outcome and verification | Approved | `b6e2d9c` | 2027-01-01 |
 | 8 | Dispatch and branch receipt | Approved | `9074337` | 2027-01-01 |
 | 9 | Audit history and integration | Approved | `a8ccee3` | 2027-01-01 |
-| 10 | UAT, fixes and deployment preparation | **Awaiting approval and UAT** | Not committed | — |
+| 10 | UAT, fixes and deployment preparation | **Awaiting approval and UAT** | `4a99d2b` | — |
 
 ## Features implemented
 
@@ -96,8 +96,9 @@ Open:
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical), last commit `a24bebe`, pushed to `origin`, **not merged
-into `main`**. Phase 10 is in the working tree, not committed. The tracked macOS file `.DS_Store` shows
+Branch `phases-1-4` (the name is historical; it holds Phases 1–10), last code commit `4a99d2b`, pushed to
+`origin`, **not merged into `main`**. This handover update is committed and pushed after it.
+The tracked macOS file `.DS_Store` shows
 as modified and is deliberately left out of commits. Run `git status` for the current state.
 
 ## Environment
