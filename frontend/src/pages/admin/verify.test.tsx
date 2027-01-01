@@ -50,19 +50,20 @@ const output: PrintOutput = {
   }]],
 }
 
-function open(one = job()) {
+function open(one = job(), at = '/admin/verify/7') {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.replace('/api/v1', '')
     if (path === '/auth/me') return Response.json(admin)
     if (path === '/admin/print-jobs/checklist') return Response.json({ quality: 'Quality is good', completeness: 'No missing leaves' })
     if (path.endsWith('/print-output')) return Response.json(output)
     if (init?.method === 'POST') return Response.json(one)
+    if (path === '/admin/print-jobs') return Response.json([one])
     return Response.json(one)
   })
   vi.stubGlobal('fetch', fetchMock)
   render(
     <QueryClientProvider client={createQueryClient({ queries: { retry: false } })}>
-      <MemoryRouter initialEntries={['/admin/verify/7']}>
+      <MemoryRouter initialEntries={[at]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -138,5 +139,44 @@ describe('print job', () => {
 
     expect(await screen.findByText('PRINT LOCKED')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Print|Pass|Cancel/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('print job list', () => {
+  it('prints from the row only after confirming', async () => {
+    const print = vi.fn()
+    vi.stubGlobal('print', print)
+    const mock = open(job(), '/admin/verify')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Print PJ-2027-000001' }))
+    expect(screen.queryByRole('button', { name: 'Verify PJ-2027-000001' })).not.toBeInTheDocument()
+    expect(posts(mock)).toHaveLength(0)
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Print' }))
+
+    expect(await screen.findByText('1112345678901')).toBeInTheDocument()
+    await vi.waitFor(() => expect(print).toHaveBeenCalledOnce())
+    click('Close Output')
+    await vi.waitFor(() => expect(screen.queryByText('1112345678901')).not.toBeInTheDocument())
+  })
+
+  it('passes from the Verify popup', async () => {
+    const mock = open(job(PRINTED), '/admin/verify')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Verify PJ-2027-000001' }))
+    fireEvent.click(await screen.findByLabelText('Quality is good'))
+    fireEvent.click(screen.getByLabelText('No missing leaves'))
+    click('Pass')
+    click('Confirm Pass')
+
+    await vi.waitFor(() => expect(posts(mock)).toHaveLength(1))
+    expect(posts(mock)[0][0]).toBe('/api/v1/admin/requests/7/verify-print')
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('offers only Open Job once the job is closed', async () => {
+    open(job({ ...PRINTED, status: 'PRINT_VERIFIED_APPROVED', outcome: 'PRINTED' }), '/admin/verify')
+
+    expect(await screen.findByRole('link', { name: 'Open PJ-2027-000001' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(Print|Verify) PJ/ })).not.toBeInTheDocument()
   })
 })
