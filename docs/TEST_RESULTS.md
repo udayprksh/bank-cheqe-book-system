@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 9 results below are the latest. They cover the uncommitted Phase 9 code.
+The Phase 9 results below are the latest. They cover the code in commit `a8ccee3`.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|

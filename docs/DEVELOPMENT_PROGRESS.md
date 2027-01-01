@@ -1,6 +1,6 @@
 # Development Progress
 
-**Handover 2027-01-01.** Phase 9 is built and tested, **not committed**, and **awaits the owner's
+**Handover 2027-01-01.** Phase 9 is built, tested, committed and pushed, and **awaits the owner's
 verification and approval**. Phase 10 has not started.
 
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
@@ -21,7 +21,7 @@ verification and approval**. Phase 10 has not started.
 | 6 | Print queue and cheque preview | Approved | `8007ce9` | 2027-01-01 |
 | 7 | Print outcome and verification | Approved | `b6e2d9c` | 2027-01-01 |
 | 8 | Dispatch and branch receipt | Approved | `9074337` | 2027-01-01 |
-| 9 | Audit history and integration | **Awaiting approval** | Not committed | — |
+| 9 | Audit history and integration | **Awaiting approval** | `a8ccee3` | — |
 | 10 | UAT, fixes and deployment preparation | Not started | — | — |
 
 ## Features implemented
@@ -94,8 +94,9 @@ Open, all recorded in `DECISION_LOG.md`:
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical), last commit `fb287ff`, pushed to `origin`, **not merged
-into `main`**. Phase 9 is in the working tree, not committed. The tracked macOS file `.DS_Store` shows
+Branch `phases-1-4` (the name is historical; it holds Phases 1–9), last code commit `a8ccee3`, pushed to
+`origin`, **not merged into `main`**. This handover update is committed and pushed after it.
+The tracked macOS file `.DS_Store` shows
 as modified and is deliberately left out of commits. Run `git status` for the current state.
 
 ## Environment
