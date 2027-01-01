@@ -275,3 +275,7 @@ on-screen places and no scan. Not tested: a real printer or real stationery.
 Frontend typecheck passed, 47 unit tests passed, build passed, end-to-end tests passed (the dispatch
 test now prints and passes from the list). The Verify popup was checked by screenshot. Backend
 unchanged and not re-run. Not tested: a real printer.
+
+## Session removed during a request, 2027-01-01
+
+A request that raced with logout returned 500; it now returns 401. Backend: 239 passed, 1 warning.

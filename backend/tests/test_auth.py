@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import select, text, update
+from sqlalchemy import event, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.application import users
@@ -70,6 +70,27 @@ def test_blocked_user_cannot_sign_in(sign_in, db, status):
     db.commit()
 
     assert sign_in("branch1").status_code == 401
+
+
+def test_session_removed_while_a_request_is_in_flight(client, sign_in, db):
+    """Logout or deactivation can remove the session between its lookup and the last-seen save."""
+    sign_in("branch1")
+    removed = []
+
+    def remove_session_first(connection, cursor, statement, parameters, context, executemany):
+        if statement.startswith("UPDATE user_sessions"):
+            cursor.execute("DELETE FROM user_sessions")
+            removed.append(cursor.rowcount)
+
+    event.listen(db.get_bind(), "before_cursor_execute", remove_session_first)
+    try:
+        response = client.get("/api/v1/auth/me")
+    finally:
+        event.remove(db.get_bind(), "before_cursor_execute", remove_session_first)
+
+    assert removed == [1]
+    assert response.status_code == 401
+    assert response.json()["error"]["message"] == "Please sign in"
 
 
 def test_deactivation_ends_an_open_session(client, sign_in, db):

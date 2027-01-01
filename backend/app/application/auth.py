@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.application import audit
@@ -90,9 +90,15 @@ def user_for_token(session: Session, token: str) -> User | None:
         session.delete(current)
         session.commit()
         return None
-    current.last_seen_at = now
+    # Logout or deactivation may have removed the row since it was read. An ORM flush raises
+    # then, so update by key and treat "no row" as signed out.
+    saved = session.execute(
+        update(UserSession)
+        .where(UserSession.token_hash == current.token_hash)
+        .values(last_seen_at=now)
+    )
     session.commit()
-    return user
+    return user if saved.rowcount else None
 
 
 def logout(session: Session, token: str, user: User, origin: audit.Origin) -> None:
