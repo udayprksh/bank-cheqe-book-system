@@ -22,6 +22,20 @@ dummy data only, not real customer details.
 | 2.3 | Whether magnetic ink or MICR toner is required, and which |
 | 2.4 | How cheque numbers are written (for example, with leading zeros) |
 
+### What these mean
+
+The MICR line is the row of specially shaped numbers at the bottom of a cheque. Bank machines read
+it magnetically.
+
+- **Written format:** which numbers go in the line, in what order, how many digits each has, which
+  symbols separate them and where the line sits. A common Indian layout is cheque number (6 digits),
+  MICR code (9), account code (6) and transaction code (2). Please confirm yours.
+- **Font:** the shape of the characters. Indian cheques commonly use E-13B. Please confirm. An
+  ordinary font cannot be read by the machine.
+- **Magnetic ink or toner:** the machine reads magnetism, not colour, so ordinary black ink or toner
+  is not enough. The printer must support MICR toner or ink.
+- **Leading zeros:** zeros added in front to fill the length, for example `101` printed as `000101`.
+
 ## 3. Printer and print room
 
 | # | What we need |
@@ -70,6 +84,18 @@ dummy data only, not real customer details.
 3. Build MICR printing to the bank's specification. Ordinary fonts and ink are not enough.
 4. Test print on the bank's printer and stationery, and check MICR readability.
 5. Obtain sign-off, then switch on real printing.
+
+## How the sheet will be measured
+
+All values are in millimetres, measured from the top-left corner of the physical sheet.
+
+1. Width, height and orientation of the sheet.
+2. Where each of the three cheques (top, middle, bottom) starts.
+3. On each cheque, where these go: branch address (below the bank name), account number (inside the
+   A/C box), customer name (above "Please sign above") and the bottom line.
+4. The MICR line, placed as the MICR specification says.
+5. Test print on plain paper, hold it against a cheque sheet to the light, correct and repeat.
+6. Test print on the real paper with the bank's printer at 100% scale, then sign off.
 
 This list covers cheque printing only. Going live also needs hosting, security review, backups and
 user acceptance testing (see `PRODUCTION_READINESS.md`).

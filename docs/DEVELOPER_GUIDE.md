@@ -206,6 +206,46 @@ Both session settings are whole numbers.
 New session limits also apply to people already signed in. Raising `MAX_FAILED_LOGINS` does not unlock
 a locked account.
 
+## Setting up real cheque printing
+
+What the bank must supply is in `BANK_REQUIREMENTS_FOR_PRINTING.md`. No screen edits these values,
+and the application account can only read the print tables. Make changes as the database owner,
+through a new migration, so every environment gets the same values.
+
+### Where each value goes
+
+| Value | Table | Fields |
+|---|---|---|
+| Stationery reference | `cheque_print_templates` | `approved_stationery_profile` |
+| Sheet size and direction | `cheque_print_templates` | `sheet_width_mm`, `sheet_height_mm`, `orientation` |
+| Start of each of the three cheques | `cheque_print_templates` | `leaf_regions_json` |
+| Position of each printed field, including the MICR line | `cheque_print_templates` | `field_coordinates_json` |
+| Print scale setting | `cheque_print_templates` | `scaling_profile` |
+| Sign-off | `cheque_print_templates` | `approved_by`, `approved_at`, `calibration_status` |
+| Account and transaction codes, per account type | `cheque_print_code_mappings` | `account_type`, `account_code`, `transaction_code`, `effective_from`, `effective_to`, `active`, `approved_by`, `approved_at` |
+| Branch address and MICR code | `branches` | `address_line1`, `address_line2`, `city`, `district`, `state`, `pin_code`, `micr_code` (load with `app.cli load-branches`) |
+| Starting cheque numbers | `serial_sequence_controls` | `last_allocated_serial`, `next_serial` for `SB` and `CA_FAMILY`; `serial_format` |
+
+Rules the database enforces:
+
+- `CALIBRATED` needs every template field above filled in.
+- A template version used by a print job cannot be edited or deleted. Add a new version, switch the
+  old one off (`active`) and the new one on.
+- Only one template, and one code mapping per account type, can be active.
+- `next_serial` is at least 101, equals `last_allocated_serial + 1` and never goes backwards. Check
+  the bank's starting numbers before setting them.
+
+### Not built yet
+
+Filling these tables is not enough on its own:
+
+- Printing does not read `leaf_regions_json` or `field_coordinates_json`. Positions are fixed in
+  `frontend/src/app/styles.css`, taken from a scan. The two JSON layouts still have to be defined.
+- The MICR line (E-13B or the bank's font, symbols, leading zeros) is not implemented. Values print
+  in an ordinary font.
+- Production output is switched off in code (`PRODUCTION_OUTPUT_ENABLED`) until Bank Operations
+  approves.
+
 ## Logs
 
 The application logs to Docker. Ctrl+C stops following; the app keeps running.
