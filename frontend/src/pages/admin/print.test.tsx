@@ -31,6 +31,8 @@ const job: JobDetails = {
   template: { code: 'CHQ-3UP', version: 1, calibration_status: 'UNCALIBRATED' },
   production_output_enabled: false,
   production_blockers: ['The print template is not calibrated against the physical stationery'],
+  version: 3,
+  print_once_blocker: null,
 }
 
 const leaf = (position: Leaf['position'], number: string): Leaf => ({
@@ -88,13 +90,17 @@ describe('print queue', () => {
     expect(await screen.findByText('No approved requests are waiting to be printed.')).toBeInTheDocument()
   })
 
-  it('shows blockers, unset codes and no way to print', async () => {
+  it('shows blockers, unset codes and Print Once behind a confirmation', async () => {
     open('/admin/print-queue/7')
 
     expect(await screen.findByText('Production printing is disabled.')).toBeInTheDocument()
     expect(screen.getByText(job.production_blockers[0])).toBeInTheDocument()
     expect(screen.getAllByText('Not configured')).toHaveLength(2)
-    expect(screen.queryByRole('button', { name: /print/i })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Print Once' }))
+    const confirm = screen.getByRole('button', { name: 'Confirm Print Once' })
+    expect(confirm).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox'))
+    expect(confirm).toBeEnabled()
   })
 
   it('pages through sheets and books, leaving unused positions blank', async () => {

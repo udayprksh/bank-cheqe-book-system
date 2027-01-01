@@ -1,4 +1,6 @@
-"""Central print queue and sample preview. Admin only, and read only."""
+"""Central print queue and sample preview. Admin only, and read only.
+
+Print Once itself is in `api/print_jobs.py`."""
 
 from dataclasses import asdict
 
@@ -7,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
-from app.application import printing
+from app.application import print_jobs, printing
 from app.application.requests import RequestNotFound
 from app.domain.printing import PRODUCTION_OUTPUT_ENABLED, book_sheets, sheet_count
 from app.domain.serials import SequenceGroup
@@ -67,6 +69,9 @@ class JobDetails(QueueItem):
     template: Template
     production_output_enabled: bool
     production_blockers: list[str]
+    version: int
+    # Why Print Once cannot be used here and now, if it cannot.
+    print_once_blocker: str | None
 
 
 class Leaf(BaseModel):
@@ -124,6 +129,9 @@ def job_details(request_id: int, session: Session = Depends(get_session)) -> Job
         ),
         production_output_enabled=PRODUCTION_OUTPUT_ENABLED,
         production_blockers=printing.production_blockers(r, config),
+        version=r.version,
+        print_once_blocker=print_jobs.print_once_blocker()
+        or (None if printing.sequence_for(session, r).active else "The sequence is paused"),
     )
 
 

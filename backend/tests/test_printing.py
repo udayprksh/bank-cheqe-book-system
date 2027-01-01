@@ -162,17 +162,6 @@ def test_branch_users_are_refused(client, sign_in, db):
         assert client.get(URL + path).status_code == 403
 
 
-def test_there_is_no_print_action_yet(app):
-    paths = app.openapi()["paths"]
-    printing = {path: set(methods) for path, methods in paths.items() if "print" in path}
-
-    assert printing == {
-        "/api/v1/admin/print-queue": {"get"},
-        "/api/v1/admin/print-queue/{request_id}": {"get"},
-        "/api/v1/admin/print-queue/{request_id}/preview": {"get"},
-    }
-
-
 def test_a_template_cannot_be_called_calibrated_without_measurements(db):
     with pytest.raises(DBAPIError):
         with db.begin_nested():

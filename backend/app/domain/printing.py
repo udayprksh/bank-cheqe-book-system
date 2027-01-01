@@ -96,3 +96,36 @@ def sample_numbers(book_count: int, leaves_per_book: int) -> tuple[tuple[str, ..
         tuple(f"SAMPLE-{book * leaves_per_book + leaf:04d}" for leaf in range(1, leaves_per_book + 1))
         for book in range(book_count)
     )
+
+
+class PrintOutcome(StrEnum):
+    PRINTED = "PRINTED"
+    FAILED = "FAILED"
+    UNCERTAIN = "UNCERTAIN"
+
+
+class BookStatus(StrEnum):
+    AUTHORIZED = "AUTHORIZED"
+    PRINTED = "PRINTED"
+    VERIFIED = "VERIFIED"
+    EXCEPTION = "EXCEPTION"
+    DISPATCHED = "DISPATCHED"
+    RECEIVED = "RECEIVED"
+
+
+# Master v1.5 section 7.3. A PASS needs every item.
+VERIFICATION_CHECKLIST: dict[str, str] = {
+    "customer_account": "Customer name and account reference are correct; account type matches",
+    "book_quantity": "Physical book count equals the approved request",
+    "leaves": "Leaves per book equal the approved configuration",
+    "serial_ranges": "First and last serial of every book match the assignment ledger",
+    "completeness": "No missing, duplicate, out-of-order or extra leaves",
+    "quality": "Print quality, alignment and legibility meet bank standards",
+    "security_stationery": "Bank security and stationery checks are completed",
+    "address_placement": "Branch address is correct and below the bank name on all leaves",
+    "account_placement": "Full account number is inside the A/c box on every leaf",
+    "name_placement": "Customer name is above 'Please sign above' on every leaf",
+    "bottom_fields": "Cheque number, MICR, account and transaction codes are at bottom centre",
+    "sheet_layout": "Top, middle, bottom order and blank positions are correct",
+    "micr_readability": "MICR output uses the bank-approved encoding, equipment and ink",
+}

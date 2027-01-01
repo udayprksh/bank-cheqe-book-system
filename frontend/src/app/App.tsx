@@ -11,6 +11,8 @@ import { PrintJobPage } from '../pages/admin/PrintJobPage'
 import { PrintQueuePage } from '../pages/admin/PrintQueuePage'
 import { ReviewPage } from '../pages/admin/ReviewPage'
 import { SerialControlPage } from '../pages/admin/SerialControlPage'
+import { VerificationPage } from '../pages/admin/VerificationPage'
+import { VerifyJobPage } from '../pages/admin/VerifyJobPage'
 import { DashboardPage } from '../pages/branch/DashboardPage'
 import { DispatchesPage, ReceiptPage } from '../pages/branch/DispatchPages'
 import { HelpPage } from '../pages/branch/HelpPage'
@@ -33,6 +35,7 @@ const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> 
   '/admin/requests': AllRequestsPage,
   '/admin/sequence': SerialControlPage,
   '/admin/print-queue': PrintQueuePage,
+  '/admin/verify': VerificationPage,
 }
 
 function page(screen: Screen) {
@@ -62,6 +65,7 @@ export function App() {
           )}
           {role === 'BRANCH' && <Route path="/branch/requests/:id/edit" element={<EditRequestPage />} />}
           {role === 'ADMIN' && <Route path="/admin/print-queue/:id" element={<PrintJobPage />} />}
+          {role === 'ADMIN' && <Route path="/admin/verify/:id" element={<VerifyJobPage />} />}
         </Route>
       ))}
       <Route path="*" element={<NotFoundPage />} />

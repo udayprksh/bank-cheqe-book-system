@@ -161,6 +161,15 @@ a.btn{text-decoration:none;display:inline-block}
 .leaf-blank{grid-row:1/-1;place-self:center;color:var(--muted)}
 /* The sample preview is for the screen only. */
 @media print{.sheet-preview{display:none!important}}
+/* With released output on screen, only its sheets print, one per page. Everything else is removed
+   from the page, and the boxes around the output lose their spacing. */
+@media print{
+  body:has(.print-output) :not(:has(.print-output),.print-output,.print-output *){display:none!important}
+  body:has(.print-output) :has(.print-output){display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;min-height:0!important}
+  .print-output{margin:0!important}
+  .print-output .sheet{break-after:page}
+  .print-output .sheet:last-child{break-after:auto}
+}
 
 @media(max-width:1050px){.sidebar{width:210px}
 .main{padding:18px}

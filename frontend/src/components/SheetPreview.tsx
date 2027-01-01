@@ -6,7 +6,7 @@ import type { Leaf, Preview } from '../services/printApi'
 
 const POSITIONS = ['TOP', 'MIDDLE', 'BOTTOM']
 
-function LeafView({ leaf }: { leaf: Leaf }) {
+export function LeafView({ leaf }: { leaf: Leaf }) {
   return (
     <>
       <div className="leaf-address">

@@ -1,7 +1,7 @@
 # Development Progress
 
-**Current state:** Phase 6 is built and tested, and is waiting for the owner's verification and
-approval. Phase 7 has not started. Results are in `TEST_RESULTS.md`.
+**Current state:** Phase 7 is built and tested, and is waiting for the owner's verification and
+approval. Phase 8 has not started. Results are in `TEST_RESULTS.md`.
 
 Tasks and completion tests are in `BACKLOG.md`.
 
@@ -9,10 +9,10 @@ Tasks and completion tests are in `BACKLOG.md`.
 
 **Start here:** `../CLAUDE.md` (rules), then this file, `DECISION_LOG.md` and `BACKLOG.md`.
 
-- **Last approved phase:** 5.
-- **Last completed phase:** 6, built and tested, **not yet verified or approved by the owner**.
+- **Last approved phase:** 6.
+- **Last completed phase:** 7, built and tested, **not yet verified or approved by the owner**.
   The checklist is below.
-- **Next phase:** 7. Do not start it until the owner approves Phase 6 and asks for Phase 7.
+- **Next phase:** 8. Do not start it until the owner approves Phase 7 and asks for Phase 8.
 
 ### Features implemented
 
@@ -24,12 +24,13 @@ Tasks and completion tests are in `BACKLOG.md`.
 | 4 | Head Office dashboard, All Branch Requests with filters, Request Review, approve/return/reject with reasons, duplicate warning, version check against simultaneous decisions |
 | 5 | Two global sequences, allocator service, per-book assignment ledger, Global Serial Control with pause/resume and Allocation History |
 | 6 | Print Queue, Print Job Details, versioned template (uncalibrated), code configuration (empty), three-up overlay builder, sample preview; production output disabled |
+| 7 | Print Once, permanent lock, single release of restricted output, print outcome, physical verification, serial quarantine |
 
-Not built: Print Once, print jobs, verification, dispatch, receipt, Audit History screen.
+Not built: dispatch, receipt, Audit History screen.
 
 ### Database
 
-PostgreSQL, Alembic head `0005`.
+PostgreSQL, Alembic head `0006`.
 
 | Migration | Adds |
 |---|---|
@@ -38,6 +39,7 @@ PostgreSQL, Alembic head `0005`.
 | `0003_cheque_book_requests` | `cheque_book_requests`, `request_history` (append-only), `request_no_seq` |
 | `0004_serial_control` | `serial_sequence_controls` (forward-only), `serial_assignment_ledger` (only status may change, no overlaps), `assignment_no_seq`; seeds `SB` and `CA_FAMILY` |
 | `0005_print_configuration` | `cheque_print_templates` (seeds uncalibrated `CHQ-3UP` v1), `cheque_print_code_mappings` (empty) |
+| `0006_print_jobs` | `print_jobs` (one per request, snapshot unchangeable), `cheque_books`, `print_verifications` (append-only), `print_job_no_seq`; quarantined ranges stay `VOID`; used templates cannot change |
 
 ### APIs (all under `/api/v1`)
 
@@ -49,10 +51,11 @@ PostgreSQL, Alembic head `0005`.
 | Admin | `GET /admin/dashboard`, `GET /admin/branches`, `GET /admin/requests`, `GET /admin/requests/{id}`, `POST /admin/requests/{id}/start-review`, `.../approve`, `.../return`, `.../reject` |
 | Serials (Admin) | `GET /admin/serial-sequences`, `GET /admin/serial-sequences/allocations`, `POST /admin/serial-sequences/{group}/pause`, `.../resume` |
 | Print queue (Admin, read only) | `GET /admin/print-queue`, `GET /admin/print-queue/{id}`, `GET /admin/print-queue/{id}/preview?book=` |
+| Print jobs (Admin) | `GET /admin/print-jobs`, `.../{request_id}`, `.../checklist`; `POST /admin/requests/{id}/consume-print-authorization`, `.../print-output`, `.../record-print-result`, `.../verify-print` |
 
 ### Files
 
-Everything listed here was new with Phases 1–6.
+Everything listed here was new with Phases 1–7.
 
 | Where | Contents |
 |---|---|
@@ -88,18 +91,30 @@ Phase 6 specifically:
 - **Changed:** `backend/app/{main.py,infrastructure/models.py}`, `backend/tests/test_migrations.py`,
   `frontend/src/app/{App.tsx,styles.css}`, `frontend/src/components/StatusBadge.tsx`, `CLAUDE.md`, `docs/`
 
+Phase 7 specifically:
+- **New:** `backend/alembic/versions/0006_print_jobs.py`, `backend/app/{api,application}/print_jobs.py`,
+  `backend/tests/{test_print_jobs,test_print_concurrency}.py`,
+  `frontend/src/components/{PrintOnceButton,PrintOutputPanel}.tsx`,
+  `frontend/src/pages/admin/{VerificationPage,VerifyJobPage,verify.test}.tsx`,
+  `frontend/e2e/print-once.spec.ts`
+- **Changed:** `backend/app/{main.py,infrastructure/models.py,api/printing.py}`,
+  `backend/app/domain/{printing,requests}.py`, `backend/app/application/serials.py` (comment),
+  `backend/tests/{test_migrations,test_printing}.py`, `frontend/src/{app,components,services}`,
+  `frontend/src/pages/admin/{PrintJobPage,PrintQueuePage,print.test}.tsx`,
+  `frontend/e2e/serial-control.spec.ts`, `CLAUDE.md`, `docs/`
+
 ### Outstanding bugs and unverified areas
 
 No failing tests and no known functional bugs. Known issues are listed in `TEST_RESULTS.md`.
 
 ### Open decisions
 
-- **Owner:** approve Phase 6 and its choices P23–P26. Supply a stationery reference in `docs/`.
+- **Owner:** approve Phase 7 and its choices P27–P31. Supply a stationery reference in `docs/`.
 - **Bank:** D2 (print failure) and B1–B6. All are in `DECISION_LOG.md`.
 
 ### Git status
 
-Phases 1–6 are committed on branch `phases-1-4` and pushed to `origin`, **not merged into `main`**. The GitHub repository is public. Run `git log` and `git status` for the
+Phases 1–7 are committed on branch `phases-1-4` and pushed to `origin`, **not merged into `main`**. The GitHub repository is public. Run `git log` and `git status` for the
 current state.
 
 ### Environment
@@ -111,31 +126,31 @@ current state.
   (CA, 2 × 25) was added and approved for the Phase 6 browser check.
 - `../project-details/` must not be used.
 
-### Phase 6 verification checklist (pending)
+### Phase 7 verification checklist (pending)
+
+Print Once cannot be undone. Use made-up requests; `CBR-2027-000002` is waiting in the queue.
 
 1. Run `docker compose up -d --build --wait`, open http://localhost:5173 and sign in as `admin`.
-2. Open Print Queue: `CBR-2027-000002` is listed with `CA_FAMILY`, next serial 101, 2 × 25 and 18
-   sheets.
-3. Open View Details: production printing is disabled with its reasons, account and transaction codes
-   show "Not configured", and the template is `UNCALIBRATED`.
-4. In the preview, check the field positions against your stationery: address at the top, account
-   number below it, customer name lower right, four values at the bottom.
-5. Go to sheet 9: one leaf at the top, the other two blank. Switch to book 2.
-6. Open the browser's print preview: the sample sheets do not appear.
-7. Open Global Serial Control: both counters are still 101 and history is empty.
+2. Print Queue → View Details → Print Once. Cancel once, then confirm. The job shows `PRINT LOCKED` and
+   ranges 101–125 and 126–150 from `CA_FAMILY`.
+3. Global Serial Control: next `CA_FAMILY` serial is 151 and the history has two rows.
+4. Open the job from Print Verification, choose Show Print Output, then Print Now and check the print
+   preview: 18 pages marked `TEST ONLY`.
+5. Reload the page: the output cannot be shown again.
+6. Record the outcome as printed with 18 sheets, then tick every item and PASS.
+7. Approve a second request, use Print Once and record it as failed: status `PRINT EXCEPTION`, ranges
+   quarantined, no way to print again.
 
-### Next: Phase 7 — Print outcome and physical verification
+### Next: Phase 8 — Dispatch and branch receipt
 
 Tasks are in `BACKLOG.md`.
 
 **Watch out for**
-- Print Once calls `application.serials.allocate` inside one transaction with the ledger, print job and
-  lock. `allocate` does not commit.
-- Store a `domain.printing.PrintSnapshot` with the job, using the real serials. The account number is
-  not in it; decrypt it only when building the restricted output, and audit that access.
-- A template version used by a print job must become unchangeable (database trigger).
-- Decide what Print Once does while `PRODUCTION_OUTPUT_ENABLED` is false or codes are unconfigured.
-- The failure rule (D2) is still unconfirmed by the bank.
+- Only `cheque_books` with status `VERIFIED` and not already dispatched may be selected.
+- `cheque_books` has no dispatch column yet; add it with the dispatch tables.
+- Slip serials come from `serial_assignment_ledger`. Ledger status moves to `DISPATCHED`, then
+  `RECEIVED`.
+- Extend `TRANSITIONS`: `PRINT_VERIFIED_APPROVED` → `DISPATCHED` → `RECEIVED`.
 
 | # | Phase | Status | Started | Owner approved |
 |---|---|---|---|---|
@@ -144,8 +159,8 @@ Tasks are in `BACKLOG.md`.
 | 3 | Branch User screens | Approved | 2027-01-01 | 2027-01-01 |
 | 4 | Admin dashboard and request review | Approved | 2027-01-01 | 2027-01-01 |
 | 5 | Global serial control and ledger | Approved | 2027-01-01 | 2027-01-01 |
-| 6 | Print queue and cheque preview | Awaiting approval | 2027-01-01 | — |
-| 7 | Print outcome and verification | Not started | — | — |
+| 6 | Print queue and cheque preview | Approved | 2027-01-01 | 2027-01-01 |
+| 7 | Print outcome and verification | Awaiting approval | 2027-01-01 | — |
 | 8 | Dispatch and branch receipt | Not started | — | — |
 | 9 | Audit history and integration | Not started | — | — |
 | 10 | UAT, fixes and deployment preparation | Not started | — | — |
@@ -161,3 +176,4 @@ Tasks are in `BACKLOG.md`.
 | 2027-01-01 | Phase 3 approved. Phase 4 started and completed; awaiting approval |
 | 2027-01-01 | Phase 4 approved. Phase 5 started and completed; awaiting approval |
 | 2027-01-01 | Phase 5 approved. Phase 6 started and completed; awaiting approval |
+| 2027-01-01 | Phase 6 approved. Phase 7 started and completed; awaiting approval |

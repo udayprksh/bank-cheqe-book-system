@@ -23,6 +23,12 @@ const STYLES: Record<string, string> = {
   // Print template.
   UNCALIBRATED: 'st-failed',
   CALIBRATED: 'st-printed',
+  // Cheque books.
+  AUTHORIZED: 'st-prepared',
+  PRINTED: 'st-prepared',
+  VERIFIED: 'st-printed',
+  EXCEPTION: 'st-rejected',
+  VOID: 'st-rejected',
 }
 
 export function StatusBadge({ status }: { status: string }) {

@@ -281,3 +281,78 @@ class ChequePrintCodeMapping(Base):
     active: Mapped[bool]
     approved_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     approved_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+
+
+class PrintJob(Base):
+    """One per request. Triggers keep the authorization snapshot unchangeable."""
+
+    __tablename__ = "print_jobs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_number: Mapped[str] = mapped_column(String(20), unique=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"), unique=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey("cheque_print_templates.id"))
+    template_version: Mapped[int]
+    serial_assignment_snapshot: Mapped[list] = mapped_column(JSONB)
+    customer_name_snapshot: Mapped[str] = mapped_column(String(120))
+    leaves_per_book: Mapped[int]
+    branch_address_snapshot: Mapped[list] = mapped_column(JSONB)
+    branch_micr_code_snapshot: Mapped[str | None] = mapped_column(String(20))
+    account_code_snapshot: Mapped[str | None] = mapped_column(String(20))
+    transaction_code_snapshot: Mapped[str | None] = mapped_column(String(20))
+    physical_sheet_count: Mapped[int]
+    print_data_manifest_hash: Mapped[str] = mapped_column(String(64))
+    authorization_consumed_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    authorization_consumed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    print_attempt_count: Mapped[int]
+    print_locked: Mapped[bool]
+    output_released_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    outcome: Mapped[str | None] = mapped_column(String(10))
+    outcome_recorded_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    printed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    sheets_printed: Mapped[int | None]
+    print_location: Mapped[str | None] = mapped_column(String(100))
+    stationery_batch_ref: Mapped[str | None] = mapped_column(String(100))
+    outcome_remarks: Mapped[str | None] = mapped_column(String(500))
+
+    request: Mapped[ChequeBookRequest] = relationship()
+    template: Mapped[ChequePrintTemplate] = relationship()
+    authorized_by_user: Mapped[User] = relationship(foreign_keys=[authorization_consumed_by])
+    printed_by_user: Mapped[User | None] = relationship(foreign_keys=[printed_by])
+    verification: Mapped["PrintVerification | None"] = relationship()
+    books: Mapped[list["ChequeBook"]] = relationship(order_by="ChequeBook.id")
+
+
+class PrintVerification(Base):
+    """Append-only: one PASS or FAIL per print job."""
+
+    __tablename__ = "print_verifications"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    print_job_id: Mapped[int] = mapped_column(ForeignKey("print_jobs.id"), unique=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"))
+    verified_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    verified_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    outcome: Mapped[str] = mapped_column(String(4))
+    checklist_json: Mapped[dict] = mapped_column(JSONB)
+    comments: Mapped[str | None] = mapped_column(String(500))
+
+    verified_by_user: Mapped[User] = relationship()
+
+
+class ChequeBook(Base):
+    __tablename__ = "cheque_books"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("cheque_book_requests.id"))
+    serial_assignment_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("serial_assignment_ledger.id", name="fk_cheque_books_serial_assignment_id"),
+        unique=True,
+    )
+    print_job_id: Mapped[int] = mapped_column(ForeignKey("print_jobs.id"))
+    verification_id: Mapped[int | None] = mapped_column(ForeignKey("print_verifications.id"))
+    book_status: Mapped[str] = mapped_column(String(10))
+    received_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+
+    assignment: Mapped[SerialAssignment] = relationship()

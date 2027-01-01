@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 
 import { PRODUCT_NAMES } from '../../components/format'
 import { PageHead } from '../../components/PageHead'
+import { PrintOnceButton } from '../../components/PrintOnceButton'
 import { SheetPreview } from '../../components/SheetPreview'
 import { StatusBadge } from '../../components/StatusBadge'
 import { fetchPreview, fetchPrintJob, type JobDetails } from '../../services/printApi'
@@ -78,6 +79,7 @@ export function PrintJobPage() {
             </div>
           )}
           <Details job={job.data} />
+          <PrintOnceButton job={job.data} />
         </>
       )}
       {preview.data && (

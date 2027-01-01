@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 6 results below are the latest.
+The Phase 7 results below are the latest.
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -10,9 +10,31 @@ The Phase 6 results below are the latest.
 - At about 1200px wide, the Admin tables need sideways scrolling to show Status and Action. The
   request number also opens the request.
 - Backend tests show one deprecation warning about `httpx`.
+- The end-to-end database is not emptied between runs; `pytest` empties it.
 - Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
   machine. There is no CI.
-- Phase 6 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Phase 7 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 7 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds Print Once once only, rollback, paused and production refusal, single output release, outcome, verification, quarantine, database protection, simultaneous clicks, no reprint route) | 139 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed |
+| Frontend: `npm test` | 36 passed |
+| End to end: `npm run e2e` (adds Print Once to PASS, reload, and a 7-page print of 7 sheets) | 8 passed |
+| Docker: rebuild with migration `0006` on the existing database | Healthy |
+| Browser: Print Once dialog | Opened and cancelled; nothing was consumed in the development database |
+
+**Fixed during the phase**
+- The first print stylesheet would have printed a blank page. The end-to-end test caught it.
+- The serial control end-to-end test assumed no serials had ever been allocated.
+
+**Limits of this testing**
+- Nothing was printed on paper or on cheque stationery. The layout is not calibrated.
+- The application cannot stop the browser's own print menu, screenshots or copying while the output
+  is on screen.
+- The rule for a failed print (D2) is still unconfirmed by the bank.
 
 ## Phase 6 — 2027-01-01
 

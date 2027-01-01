@@ -3,7 +3,7 @@
 Branches submit cheque book requests. Head Office reviews, allocates serials, prints, verifies and
 dispatches. The branch confirms receipt.
 
-**Status:** 10-phase sequence approved (2027-01-01). Phase 6 built, awaiting owner approval. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
+**Status:** 10-phase sequence approved (2027-01-01). Phase 7 built, awaiting owner approval. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
 
 ## Sources
 
@@ -103,6 +103,7 @@ Setup and full instructions are in `README.md`.
 - Non-GET requests need the `X-Requested-With: cheque-app` header; the frontend client adds it.
 - The session cookie is scoped to `/api`.
 - Never put account numbers in URLs, logs or audit data. Use `infrastructure/account_crypto.py`.
-- Assign serials only with `application.serials.allocate`, inside the caller's transaction.
+- Assign serials only with `application.serials.allocate`, called by Print Once
+  (`application.print_jobs`). Full account numbers leave the server only in its single output release.
 - Change a request's status only with `application.requests.transition`; allowed moves are in
   `domain/requests.py`. It writes `request_history` in the same transaction.

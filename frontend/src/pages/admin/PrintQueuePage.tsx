@@ -15,7 +15,7 @@ export function PrintQueuePage({ title, subtitle }: { title: string; subtitle: s
       <PageHead title={title} subtitle={subtitle} />
       {error && <div className="notice warn" role="alert">{error.message}</div>}
       <div className="notice">
-        Serials are assigned only at Print Once, which is not yet available. Nothing here allocates a number.
+        Serials are assigned only when Print Once is confirmed. Opening or previewing a request allocates nothing.
       </div>
       <section className="card card-pad">
         <h2 className="section-title">Print-Ready Requests</h2>

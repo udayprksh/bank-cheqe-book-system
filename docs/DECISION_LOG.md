@@ -64,7 +64,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P21 | Allocation History is a section of Global Serial Control, as the prototype has one menu item. No filters or paging |
 | P22 | The counter is labelled "Last Allocated Serial" (Master), not the prototype's "Last Approved Serial", and the prototype's retry wording is left out |
 
-## Implementation choices in Phase 6, awaiting owner confirmation
+## Implementation choices in Phase 6, accepted with the Phase 6 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -72,6 +72,16 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P24 | Preview cheque numbers read `SAMPLE-0001` and so on, never a number that could be a serial |
 | P25 | With no stationery reference, the template has no dimensions or coordinates and the preview is a schematic, not to scale |
 | P26 | The queue follows Master v1.5 (approved requests, no job until Print Once), not the prototype's job list with retries. The sample preview is hidden when the browser prints |
+
+## Implementation choices in Phase 7, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P27 | Outside production, Print Once works although the template is uncalibrated and codes are unset, and the output is marked `TEST ONLY`. With `APP_ENV=production` it is refused before anything is consumed |
+| P28 | The print output is released once. Leaving or reloading the page loses it, and the print is then recorded as failed or uncertain, which quarantines the serials |
+| P29 | Print Now works once. The browser's own print menu cannot be blocked; print-room procedure must cover it |
+| P30 | A failed or uncertain outcome goes straight to `PRINT_EXCEPTION` with the ranges `VOID`. "Printed" needs the exact sheet count. The print time is the time the outcome is recorded |
+| P31 | No replacement process is built. A new request for the same account and product warns as a duplicate and names the exception request |
 
 ## Open: needs the bank or business owner
 

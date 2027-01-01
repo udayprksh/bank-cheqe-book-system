@@ -13,8 +13,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 3 | Branch User screens | Dashboard, New Request, History, Details, Dispatch & Receipt (empty) | Approved |
 | 4 | Admin dashboard and request review | Admin Dashboard, All Requests, Review, Details | Approved |
 | 5 | Global serial control and ledger | Global Serial Control, Allocation History | Approved |
-| 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Awaiting approval |
-| 7 | Print outcome and verification | Print Verification | Not started |
+| 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Approved |
+| 7 | Print outcome and verification | Print Verification | Awaiting approval |
 | 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Not started |
 | 9 | Audit history and integration | Audit History | Not started |
 | 10 | UAT, fixes and deployment preparation | All | Not started |
@@ -136,12 +136,12 @@ production-printable can be produced.
 ## Phase 7 — Print outcome and physical verification
 
 **Tasks**
-- [ ] Print Once: allocation, ledger, print job, permanent lock in one transaction
-- [ ] Restricted, audited output only after commit
-- [ ] Record physical print outcome
-- [ ] Verification checklist and PASS / FAIL with verifier, date, remarks
-- [ ] FAIL or uncertain → `PRINT_EXCEPTION`; range quarantined
-- [ ] Tests: double click, request replay, failure after commit; no reprint or reset route exists
+- [x] Print Once: allocation, ledger, print job, permanent lock in one transaction
+- [x] Restricted, audited output only after commit
+- [x] Record physical print outcome
+- [x] Verification checklist and PASS / FAIL with verifier, date, remarks
+- [x] FAIL or uncertain → `PRINT_EXCEPTION`; range quarantined
+- [x] Tests: double click, request replay, failure after commit; no reprint or reset route exists
 
 **API:** `consume-print-authorization`, `print-output`, `record-print-result`, `verify-print`.
 **Tables:** `print_jobs`, `print_verifications`, `cheque_books`.

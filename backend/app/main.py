@@ -1,6 +1,6 @@
 from fastapi import Depends, FastAPI
 
-from app.api import admin, auth, branch, health, printing, serials
+from app.api import admin, auth, branch, health, print_jobs, printing, serials
 from app.api.deps import require_app_header
 from app.api.errors import register_error_handlers
 from app.api.middleware import register_request_logging
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(serials.router, prefix="/api/v1")
     app.include_router(printing.router, prefix="/api/v1")
+    app.include_router(print_jobs.router, prefix="/api/v1")
     return app
 
 

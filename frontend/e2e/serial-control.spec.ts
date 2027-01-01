@@ -9,7 +9,7 @@ test('Head Office sees two global sequences and can pause and resume one', async
   const sb = page.getByRole('region', { name: 'SB sequence' })
   const dialog = page.getByRole('dialog')
   await expect(page.getByRole('region', { name: / sequence$/ })).toHaveCount(2)
-  await expect(sb).toContainText('101')
+  await expect(sb).toContainText('Next Serial')
 
   for (const [action, status] of [['Pause', 'PAUSED'], ['Resume', 'ACTIVE']]) {
     await sb.getByRole('button', { name: `${action} Sequence` }).click()
@@ -17,5 +17,5 @@ test('Head Office sees two global sequences and can pause and resume one', async
     await dialog.getByRole('button', { name: `${action} Sequence` }).click()
     await expect(sb).toContainText(status)
   }
-  await expect(page.getByText('No serials have been allocated yet.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Allocation History' })).toBeVisible()
 })

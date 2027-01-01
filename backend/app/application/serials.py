@@ -1,7 +1,7 @@
 """Serial allocation and sequence control.
 
-`allocate` is not reachable from any route. Print Once (Phase 7) will call it inside the
-transaction that also creates the print job and sets the print lock.
+`allocate` is not a route of its own. Print Once (`print_jobs.consume_authorization`) calls it
+inside the transaction that also creates the print job and sets the print lock.
 """
 
 from datetime import UTC, datetime
