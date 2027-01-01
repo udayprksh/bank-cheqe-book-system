@@ -102,7 +102,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P36 | A request stops at `RECEIVED`. `COMPLETED` is never set: the Master leaves who completes it to bank policy |
 | P37 | A branch can report one discrepancy per dispatch |
 
-## Implementation choices in Phase 9, awaiting owner confirmation
+## Implementation choices in Phase 9, accepted with the Phase 9 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -110,6 +110,15 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P39 | Remarks show the reason and a few details (request, outcome, serials, copy number). Before/after data, IP address and correlation ID are stored but not shown |
 | P40 | Added events: `PRINT_ONCE_REFUSED` (repeated or failed Print Once, including failed allocation) and `PRINT_EXCEPTION`. Refusals of other actions are not recorded, apart from access denials |
 | P41 | Reading the audit history is not itself audited |
+
+## Implementation choices in Phase 10, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P42 | Production is one server with Docker Compose and nginx (`nginx:stable-alpine`, download approved by the owner on 2027-01-01). Hosting is not yet chosen |
+| P43 | Branch Master is loaded and updated from a CSV file by `load-branches`. Nothing is deleted |
+| P44 | Backup is a `pg_dump` file. A restore pauses both serial sequences and ends all sessions |
+| P45 | API documentation is not served in production |
 
 ## Open: needs the bank or business owner
 
@@ -129,7 +138,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 |---|---|---|
 | O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Make the repository private if any of it is confidential or real |
 | O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
-| O3 | Phase 9 approval and choices P38–P41 | Awaiting the owner |
+| O3 | Phase 10 approval, choices P42–P45, and UAT | Awaiting the owner |
 
 ## Working agreements
 

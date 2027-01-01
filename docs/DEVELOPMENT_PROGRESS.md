@@ -1,13 +1,14 @@
 # Development Progress
 
-**Handover 2027-01-01.** Phase 9 is built, tested, committed and pushed, and **awaits the owner's
-verification and approval**. Phase 10 has not started.
+**Handover 2027-01-01.** Phase 10 is built and tested, **not committed**, and **awaits the owner's
+approval and UAT**. It is the last phase. The system is **not ready for production**
+(`PRODUCTION_READINESS.md`).
 
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
 
-- **Last approved phase:** 8.
-- **Last completed phase:** 9.
-- **Next phase:** 10. Start only when the owner approves Phase 9 and asks for Phase 10.
+- **Last approved phase:** 9.
+- **Last completed phase:** 10.
+- **Next:** the owner runs UAT (`UAT_CHECKLIST.md`) and reports defects.
 
 ## Phase status
 
@@ -21,8 +22,8 @@ verification and approval**. Phase 10 has not started.
 | 6 | Print queue and cheque preview | Approved | `8007ce9` | 2027-01-01 |
 | 7 | Print outcome and verification | Approved | `b6e2d9c` | 2027-01-01 |
 | 8 | Dispatch and branch receipt | Approved | `9074337` | 2027-01-01 |
-| 9 | Audit history and integration | **Awaiting approval** | `a8ccee3` | — |
-| 10 | UAT, fixes and deployment preparation | Not started | — | — |
+| 9 | Audit history and integration | Approved | `a8ccee3` | 2027-01-01 |
+| 10 | UAT, fixes and deployment preparation | **Awaiting approval and UAT** | Not committed | — |
 
 ## Features implemented
 
@@ -37,8 +38,9 @@ verification and approval**. Phase 10 has not started.
 | 7 | Print Once, permanent lock, single release of output, print outcome, physical verification, serial quarantine |
 | 8 | Dispatch of verified books, ledger-based slip with logged copies, courier details, branch receipt and discrepancy report |
 | 9 | Audit History with search, events for refused Print Once and print exceptions, last placeholder screen removed |
+| 10 | Production Compose with HTTPS, CSV branch loading, backup and restore, deployment guide, readiness and UAT checklists |
 
-Not built: production deployment. Production printing
+Nothing has been deployed. Production printing
 is disabled.
 
 ## Database
@@ -76,27 +78,26 @@ Layout: `backend/` (`app/{api,application,domain,infrastructure}`, `alembic/`, `
 (`src/{app,components,hooks,pages,services,test}`, `e2e/`), `deployment/`, `docs/`. The bank documents
 in `docs/` were not edited. Per-phase file lists: `git show --stat <commit>` (commits above).
 
-Latest phase (9):
-- **New:** `backend/app/{api/audit.py,application/audit_history.py}`, `backend/tests/test_audit.py`,
-  `frontend/src/pages/admin/{AuditPage,audit.test}.tsx`, `frontend/src/services/auditApi.ts`
-- **Changed:** `backend/app/{main.py,application/print_jobs.py,application/dispatches.py}`,
-  `frontend/src/app/{App.tsx,navigation.ts}`, `frontend/e2e/dispatch.spec.ts`, `CLAUDE.md`, `docs/`
-- **Removed:** `frontend/src/pages/PlaceholderPage.tsx`
+Latest phase (10):
+- **New:** `deployment/production/`, `frontend/{Dockerfile.prod,nginx.conf}`,
+  `frontend/src/app/validationConfig.ts`, `backend/app/application/branches.py`,
+  `backend/tests/test_deployment.py`, `docs/{DEPLOYMENT,PRODUCTION_READINESS,UAT_CHECKLIST}.md`
+- **Changed:** `backend/app/{cli.py,main.py,application/audit_history.py}`, `frontend/src/main.tsx`,
+  `README.md`, `CLAUDE.md`, `docs/`
 
 ## Outstanding bugs and open decisions
 
-No failing tests and no known functional bugs. Known gaps are in `TEST_RESULTS.md`.
+No failing tests and no known functional bugs. Known issues are in `PRODUCTION_READINESS.md`.
 
-Open, all recorded in `DECISION_LOG.md`:
-- **Owner:** approve Phase 9 and choices P38–P41; supply a stationery reference in `docs/`; decide
-  whether the public repository is acceptable (O1).
+Open:
+- **Owner:** approve Phase 10 and choices P42–P45; run UAT; supply a stationery reference; decide whether
+  the public repository is acceptable (O1).
 - **Bank:** D2 (print failure) and B1–B6.
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical; it holds Phases 1–9), last code commit `a8ccee3`, pushed to
-`origin`, **not merged into `main`**. This handover update is committed and pushed after it.
-The tracked macOS file `.DS_Store` shows
+Branch `phases-1-4` (the name is historical), last commit `a24bebe`, pushed to `origin`, **not merged
+into `main`**. Phase 10 is in the working tree, not committed. The tracked macOS file `.DS_Store` shows
 as modified and is deliberately left out of commits. Run `git status` for the current state.
 
 ## Environment
@@ -109,28 +110,15 @@ as modified and is deliberately left out of commits. Run `git status` for the cu
   at 101; no print jobs, so nothing to dispatch yet.
 - `../project-details/` must not be used.
 
-## Phase 9 verification checklist (pending)
+## Phase 10 verification
 
-Print Once and dispatch cannot be undone. Use made-up requests. Demo logins are in `../README.md`.
+1. Work through `UAT_CHECKLIST.md` and record defects there.
+2. Read `DEPLOYMENT.md` (Restore especially) and `PRODUCTION_READINESS.md`.
 
-1. As `admin`, Audit History lists earlier logins and requests, newest first. Search `login`, then
-   `CBR-2027-000002`.
-2. Take `CBR-2027-000002` through Print Once, printed (18 sheets), PASS, dispatch and receipt by
-   `branch1`. Search its number: each step is listed with its user.
-3. Take `CBR-2027-000004` through Print Once and record it as failed: `PRINT EXCEPTION` is listed with
-   your reason and the quarantined serials.
-4. No full account number appears anywhere in Audit History.
-5. As `branch1`, there is no Audit History menu item, and `/admin/audit` is not accessible.
+## Next
 
-## Next: Phase 10 — UAT, fixes and deployment preparation
-
-- [ ] Backend, frontend, API integration and Playwright runs; regression
-- [ ] Manual UAT checklist; fix reported defects
-- [ ] Production Docker configuration, backup/restore, deployment guide, readiness checklist
-
-**Watch out for**
-- Production printing stays disabled until stationery, coordinates, MICR and printer are validated and
-  Bank Operations approves. Never deploy without explicit authorization.
+- Fix defects found in UAT.
+- Work through the gates in `PRODUCTION_READINESS.md`. Never deploy without explicit authorization.
 
 ## History
 
@@ -142,3 +130,4 @@ Print Once and dispatch cannot be undone. Use made-up requests. Demo logins are 
 | 2027-01-01 | Handover documentation updated |
 | 2027-01-01 | Phase 7 approved; Phase 8 built, awaiting approval |
 | 2027-01-01 | Phase 8 committed, pushed and approved; Phase 9 built, awaiting approval |
+| 2027-01-01 | Phase 9 committed, pushed and approved; Phase 10 built, awaiting approval and UAT |

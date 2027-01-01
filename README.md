@@ -1,7 +1,8 @@
 # Bank Cheque Book Request & Central Printing System
 
 Branches request cheque books; Head Office reviews, prints, verifies and dispatches them.
-Sign-in, the Branch User screens and Head Office request review exist so far. See `docs/DEVELOPMENT_PROGRESS.md`.
+All ten development phases are built. Production printing is disabled and the system is not ready for
+production: see `docs/PRODUCTION_READINESS.md`. Progress is in `docs/DEVELOPMENT_PROGRESS.md`.
 
 ## Requirements
 
@@ -133,13 +134,13 @@ npm run e2e
 ```
 backend/     FastAPI application (app/), Alembic migrations, tests
 frontend/    React application (src/), Playwright tests (e2e/)
-deployment/  Database initialisation scripts
+deployment/  Database initialisation scripts; production Compose, backup and restore
 docs/        Specification, prototype, backlog, decisions, progress
 ```
 
 ## Notes
 
-- This Compose setup is for development only. Production configuration is Phase 10.
+- This Compose setup is for development only. For production see `docs/DEPLOYMENT.md`.
 - The browser calls `/api` on the frontend's own address, so no CORS setup is needed.
 - API errors are returned as `{"error": {"code", "message", "request_id"}}`. The same request ID
   appears in the backend log and the `X-Request-ID` response header.

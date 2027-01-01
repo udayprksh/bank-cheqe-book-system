@@ -20,11 +20,13 @@ from app.infrastructure.logging import configure_logging
 
 def create_app() -> FastAPI:
     configure_logging(get_settings().log_level)
+    # The API description is a development aid and is not served in production.
+    development = get_settings().app_env == "development"
     app = FastAPI(
         title="Bank Cheque Book Request & Central Printing System",
-        docs_url="/api/docs",
+        docs_url="/api/docs" if development else None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if development else None,
         dependencies=[Depends(require_app_header)],
     )
     register_request_logging(app)

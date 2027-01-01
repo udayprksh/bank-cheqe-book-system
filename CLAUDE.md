@@ -3,7 +3,7 @@
 Branches submit cheque book requests. Head Office reviews, allocates serials, prints, verifies and
 dispatches. The branch confirms receipt.
 
-**Status:** 10-phase sequence approved (2027-01-01). Phase 9 built, awaiting owner approval. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
+**Status:** 10-phase sequence approved (2027-01-01). Phase 10 built, awaiting owner approval and UAT. Current state: `docs/DEVELOPMENT_PROGRESS.md`.
 
 ## Sources
 
@@ -48,7 +48,7 @@ recorded, stop and ask.
 Layout: `frontend/`, `backend/` (`api`, `domain`, `application`, `infrastructure`, `tests`),
 `deployment/`, `docs/`. ## Commands
 
-Setup and full instructions are in `README.md`.
+Setup and full instructions are in `README.md`; production in `docs/DEPLOYMENT.md`.
 
 | Task | Command (folder) |
 |---|---|

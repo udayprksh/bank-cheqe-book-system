@@ -2,13 +2,15 @@
 
 ## Current position (2027-01-01)
 
-The Phase 9 results below are the latest. They cover the code in commit `a8ccee3`.
+The Phase 10 results below are the latest. They cover the uncommitted Phase 10 code.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
-| Backend | 164 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Backend | 173 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
 | Frontend | 43 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
 | End to end | 9 passed | `npm run e2e` (`frontend/`) |
+
+**Manual UAT has not been run.**
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -18,9 +20,32 @@ The Phase 9 results below are the latest. They cover the code in commit `a8ccee3
 - Backend tests show one deprecation warning about `httpx`.
 - The frontend build warns that the script bundle is just over 500 kB.
 - The end-to-end database is not emptied between runs; `pytest` empties it.
-- Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
-  machine. There is no CI.
-- Phase 9 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Not checked: phone and tablet widths, large request volumes, setup on another machine. There is no CI.
+- UAT is outstanding (`UAT_CHECKLIST.md`). All known issues are in `PRODUCTION_READINESS.md`.
+
+## Phase 10 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds branch loading, no API docs in production, print job keeps old branch details) | 173 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck, `npm test`, build | Passed; 43 tests; bundle size warning |
+| End to end: `npm run e2e` | 9 passed |
+| `npm audit` | 0 vulnerabilities. Python packages were not scanned |
+| Fresh clone on the same machine, new database volume | Started, migrated to `0007`, signed in |
+| Production stack on this machine, self-signed certificate | Healthy; security headers and Secure cookie present; API docs 404; demo seed refused; a forged client address was ignored |
+| Production stack: browser run (submit, approve, Print Once disabled, Admin screens) | Passed with no console errors |
+| Backup, then restore on that stack | Later change gone; sequences paused; sessions ended; audit table still append-only |
+
+**Fixed during the phase**
+- Branches could only be loaded by the demo seed, so production had no way to add them.
+- The production security policy blocked a code-generation probe by the validation library (harmless,
+  now switched off).
+- Two production services built the same image, and a restore rebuilt the application.
+
+**Limits of this testing**
+- Nothing was deployed. No real certificate, Linux server or bank network was used.
+- The restore was tried on a very small database.
+- HTTP to HTTPS redirect was checked on a non-standard port only.
 
 ## Phase 9 — 2027-01-01
 

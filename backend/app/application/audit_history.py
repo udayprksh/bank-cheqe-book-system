@@ -17,6 +17,7 @@ MODULES = {
     "PRINT_JOB": "PRINT",
     "DISPATCH": "DISPATCH",
     "ENDPOINT": "ACCESS",
+    "BRANCH": "MASTER",
 }
 # Events filed under another module than their record suggests.
 EVENT_MODULES = {"SERIALS_ALLOCATED": "SERIAL", "PRINT_ONCE_REFUSED": "PRINT"}

@@ -5,7 +5,7 @@ import getpass
 
 from sqlalchemy.orm import Session
 
-from app.application import users
+from app.application import branches, users
 from app.config import get_settings
 from app.domain.access import Role, UserStatus
 from app.infrastructure.database import get_engine
@@ -21,6 +21,8 @@ def main() -> None:
     create.add_argument("full_name")
     create.add_argument("role", type=Role, choices=list(Role))
     create.add_argument("--branch", help="branch code, required for BRANCH")
+    load = commands.add_parser("load-branches", help="add or update branches from a CSV file")
+    load.add_argument("file", type=argparse.FileType(encoding="utf-8-sig"), help="- for stdin")
     status = commands.add_parser("set-status", help="activate, deactivate or lock a user")
     status.add_argument("username")
     status.add_argument("status", type=UserStatus, choices=list(UserStatus))
@@ -42,6 +44,9 @@ def main() -> None:
                     role=args.role,
                     branch_code=args.branch,
                 )
+            elif args.command == "load-branches":
+                added, updated = branches.load(session, args.file)
+                print(f"{added} added, {updated} updated")
             else:
                 users.set_status(session, args.username, args.status)
         except ValueError as error:

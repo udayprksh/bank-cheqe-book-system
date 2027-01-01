@@ -16,8 +16,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Approved |
 | 7 | Print outcome and verification | Print Verification | Approved |
 | 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Approved |
-| 9 | Audit history and integration | Audit History | Awaiting approval |
-| 10 | UAT, fixes and deployment preparation | All | Not started |
+| 9 | Audit history and integration | Audit History | Approved |
+| 10 | UAT, fixes and deployment preparation | All | Awaiting approval |
 
 Every phase ends with: tests run, `DEVELOPMENT_PROGRESS.md` and `TEST_RESULTS.md` updated, startup
 steps, demo credentials where applicable, a manual verification checklist, and a stop for approval.
@@ -181,10 +181,10 @@ access hold.
 ## Phase 10 — UAT, defect fixing and deployment preparation
 
 **Tasks**
-- [ ] Backend, frontend, API integration and Playwright runs
-- [ ] Branch isolation, serial concurrency, print controls, dispatch and receipt checks; regression
-- [ ] Manual UAT checklist; fix reported defects
-- [ ] Production Docker configuration; backup/restore; deployment guide; readiness checklist
+- [x] Backend, frontend, API integration and Playwright runs
+- [x] Branch isolation, serial concurrency, print controls, dispatch and receipt checks; regression
+- [ ] Manual UAT checklist; fix reported defects (checklist written; UAT not yet run)
+- [x] Production Docker configuration; backup/restore; deployment guide; readiness checklist
 
 **Gates for physical cheque production:** stationery validated, coordinates calibrated, bank-approved
 MICR implemented, printer process validated, Bank Operations approval. Production deployment needs
