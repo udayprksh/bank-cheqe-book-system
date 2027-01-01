@@ -2,7 +2,8 @@
 
 ## Current position (2027-01-01)
 
-The Phase 10 results below are the latest. They cover the code in commit `4a99d2b`.
+The Phase 10 results below are the latest. They cover the code in commit `4a99d2b`. Tests were not rerun
+for the final handover; no code has changed since that commit.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|

@@ -8,7 +8,7 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 
 - **Last approved phase:** 9.
 - **Last completed phase:** 10.
-- **Next:** the owner runs UAT (`UAT_CHECKLIST.md`) and reports defects.
+- **Next:** there is no Phase 11. Finish Phase 10: UAT, defect fixes, approval (see "Exact next phase and tasks").
 
 ## Phase status
 
@@ -31,7 +31,7 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 |---|---|
 | 1 | React, FastAPI, PostgreSQL, Alembic, Docker Compose, health checks, logging, standard errors |
 | 2 | Login/logout, server-side sessions, lockout, `BRANCH`/`ADMIN` roles, branch scope, master data, demo seed, append-only audit |
-| 3 | Branch dashboard, new request with CBS attestation, history and timeline, correct-and-resubmit, duplicate warning, account encryption, Help; dispatch and receipt screens are empty |
+| 3 | Branch dashboard, new request with CBS attestation, history and timeline, correct-and-resubmit, duplicate warning, account encryption, Help; dispatch and receipt screens connected in Phase 8 |
 | 4 | Head Office dashboard, All Branch Requests with filters, review, approve/return/reject with reasons, version check |
 | 5 | `SB` and `CA_FAMILY` sequences, allocator, per-book ledger, pause/resume, Allocation History |
 | 6 | Print Queue, Print Job Details, uncalibrated template, empty code configuration, three-up overlay, sample preview |
@@ -40,12 +40,11 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 | 9 | Audit History with search, events for refused Print Once and print exceptions, last placeholder screen removed |
 | 10 | Production Compose with HTTPS, CSV branch loading, backup and restore, deployment guide, readiness and UAT checklists |
 
-Nothing has been deployed. Production printing
-is disabled.
+Nothing has been deployed. Production printing is disabled.
 
 ## Database
 
-PostgreSQL, Alembic head `0007`.
+PostgreSQL, Alembic head `0007`. Phases 9 and 10 added no migration.
 
 | Migration | Adds |
 |---|---|
@@ -96,10 +95,9 @@ Open:
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical; it holds Phases 1–10), last code commit `4a99d2b`, pushed to
-`origin`, **not merged into `main`**. This handover update is committed and pushed after it.
-The tracked macOS file `.DS_Store` shows
-as modified and is deliberately left out of commits. Run `git status` for the current state.
+Branch `phases-1-4` (the name is historical; it holds Phases 1–10), pushed to `origin`; last code commit
+`4a99d2b`, followed only by documentation commits. **Not merged into `main`** (`1ac1a6b`), no pull request.
+`.DS_Store` shows as modified and is deliberately left out. Run `git status` for the current state.
 
 ## Environment
 
@@ -111,15 +109,24 @@ as modified and is deliberately left out of commits. Run `git status` for the cu
   at 101; no print jobs, so nothing to dispatch yet.
 - `../project-details/` must not be used.
 
-## Phase 10 verification
+## Exact next phase and tasks
 
-1. Work through `UAT_CHECKLIST.md` and record defects there.
-2. Read `DEPLOYMENT.md` (Restore especially) and `PRODUCTION_READINESS.md`.
+The backlog ends at Phase 10. Start nothing new. What remains of it:
 
-## Next
+1. Owner runs `UAT_CHECKLIST.md` (29 cases plus extra checks) and records results and defects there.
+   UAT-26 and UAT-27 are blocked (B2–B4). Decide UAT-23 (O4).
+2. Fix only the reported defects; rerun all three test suites; update these documents.
+3. Owner reads `DEPLOYMENT.md` (Restore especially) and `PRODUCTION_READINESS.md`, then approves Phase 10
+   and P42–P45.
 
-- Fix defects found in UAT.
-- Work through the gates in `PRODUCTION_READINESS.md`. Never deploy without explicit authorization.
+Afterwards, only with the owner's instruction: the gates in `PRODUCTION_READINESS.md`, and merging into
+`main`. Never deploy without explicit authorization.
+
+## Maintenance note
+
+`application/print_jobs.record_outcome` sets job fields one at a time and reads `user.id` part way. With
+an expired `user` object that read flushes a half-made outcome and the database refuses the second write.
+Web requests are unaffected; a script or test calling the service must pass a freshly loaded user.
 
 ## History
 

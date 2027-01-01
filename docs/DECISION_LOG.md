@@ -136,9 +136,11 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 
 | ID | Topic | Current handling |
 |---|---|---|
-| O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Make the repository private if any of it is confidential or real |
+| O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Since Phase 10 it also publishes the list of security gaps in `PRODUCTION_READINESS.md`. Make the repository private if any of this is confidential or real |
 | O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
 | O3 | Phase 10 approval, choices P42–P45, and UAT | Awaiting the owner |
+| O4 | UAT-23 expects a backward serial reset to be rejected and logged. There is no reset route, and a direct database attempt is refused but not logged | Accept, or raise a change request |
+| O5 | Merge `phases-1-4` into `main` | Not done; only on the owner's instruction |
 
 ## Working agreements
 
