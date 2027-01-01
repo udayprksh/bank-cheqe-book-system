@@ -94,3 +94,17 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | B4 | Account and transaction code mappings | Left unconfigured | Production printing |
 | B5 | Printer and print-room procedure | None | Production printing |
 | B6 | Failed-sheet quarantine and destruction procedure | None | Production printing |
+
+## Open: needs the owner
+
+| ID | Topic | Current handling |
+|---|---|---|
+| O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Make the repository private if any of it is confidential or real |
+| O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
+| O3 | Phase 7 approval and choices P27–P31 | Awaiting the owner |
+
+## Working agreements
+
+- Each phase needs the owner's approval to start. Approving a phase also accepts its listed choices.
+- Commit and push only when the owner asks. Leave `.DS_Store` out.
+- `phases-1-4` is not merged into `main` unless the owner asks.

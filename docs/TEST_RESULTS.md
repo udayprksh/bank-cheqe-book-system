@@ -2,7 +2,14 @@
 
 ## Current position (2027-01-01)
 
-The Phase 7 results below are the latest.
+The Phase 7 results below are the latest. They cover the code in commit `b6e2d9c`; tests were not rerun
+for the handover, and no code has changed since.
+
+| Suite | Latest result | Command (folder) |
+|---|---|---|
+| Backend | 139 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Frontend | 36 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
+| End to end | 8 passed | `npm run e2e` (`frontend/`) |
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
