@@ -97,7 +97,11 @@ def _audit(
         entity_type="DISPATCH",
         entity_id=dispatch.dispatch_no,
         reason=reason,
-        after={"status": dispatch.status} | after,
+        after={
+            "status": dispatch.status,
+            "requests": sorted({item.assignment.request.request_no for item in dispatch.items}),
+        }
+        | after,
         origin=origin,
     )
 
@@ -167,8 +171,8 @@ def create(
                 serial_end_snapshot=book.assignment.serial_end,
             )
         )
-    details = {"requests": [r.request_no for r in requests], "books": len(books)}
-    _audit(session, "DISPATCH_PREPARED", dispatch, user, origin, details)
+    session.flush()
+    _audit(session, "DISPATCH_PREPARED", dispatch, user, origin, {"books": len(books)})
     session.commit()
     return dispatch
 

@@ -2,12 +2,12 @@
 
 ## Current position (2027-01-01)
 
-The Phase 8 results below are the latest. They cover the code in commit `9074337`.
+The Phase 9 results below are the latest. They cover the uncommitted Phase 9 code.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
-| Backend | 157 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
-| Frontend | 41 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
+| Backend | 164 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Frontend | 43 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
 | End to end | 9 passed | `npm run e2e` (`frontend/`) |
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
@@ -20,7 +20,26 @@ The Phase 8 results below are the latest. They cover the code in commit `9074337
 - The end-to-end database is not emptied between runs; `pytest` empties it.
 - Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
   machine. There is no CI.
-- Phase 8 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Phase 9 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 9 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds trace from submission to receipt, refused Print Once, exceptions, search, paging, no account data, Admin only, no write route) | 164 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed, with the bundle size warning |
+| Frontend: `npm test` | 43 passed |
+| End to end: `npm run e2e` (the dispatch run now ends by finding its steps in Audit History) | 9 passed |
+| Docker: rebuild (no new migration) | Healthy; unsigned audit call refused with 401 |
+| Screens: Audit History, from an end-to-end screenshot | Checked at desktop width |
+
+**Fixed during the phase:** the first audit query failed on the user lookup; long remarks ran off the
+screen.
+
+**Limits of this testing**
+- Search speed with a large audit table was not measured.
+- Events written before this phase lack the request list on dispatch events, so a request-number search
+  does not find those.
 
 ## Phase 8 — 2027-01-01
 

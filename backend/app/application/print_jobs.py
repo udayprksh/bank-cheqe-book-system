@@ -129,6 +129,23 @@ def _snapshot(job: PrintJob) -> PrintSnapshot:
     )
 
 
+def _record_refusal(
+    session: Session, user: User, request_id: int, reason: str, origin: audit.Origin
+) -> None:
+    """Repeated clicks and failed allocations are kept, although nothing else was changed."""
+    request = session.get(ChequeBookRequest, request_id)
+    audit.record(
+        session,
+        "PRINT_ONCE_REFUSED",
+        actor_id=user.id,
+        entity_type="CHEQUE_BOOK_REQUEST",
+        entity_id=request.request_no,
+        reason=reason[:500],
+        origin=origin,
+    )
+    session.commit()
+
+
 def consume_authorization(
     session: Session, user: User, request_id: int, version: int, origin: audit.Origin
 ) -> PrintJob:
@@ -198,6 +215,10 @@ def consume_authorization(
         request.version += 1
         _audit(session, "PRINT_AUTHORIZATION_CONSUMED", request, job, user, origin, {"books": ranges})
         session.commit()
+    except (PrintRefused, RequestConflict, serials.AllocationRefused) as error:
+        session.rollback()
+        _record_refusal(session, user, request_id, str(error), origin)
+        raise
     except Exception:
         session.rollback()
         raise
@@ -236,6 +257,11 @@ def _settle(job: PrintJob, allocation: AllocationStatus, book: BookStatus) -> No
     for item in job.books:
         item.assignment.allocation_status = allocation
         item.book_status = book
+
+
+def _quarantined(job: PrintJob) -> dict:
+    ranges = [[b.assignment.serial_start, b.assignment.serial_end] for b in job.books]
+    return {"ranges": ranges}
 
 
 def record_outcome(
@@ -281,6 +307,8 @@ def record_outcome(
     request.version += 1
     details = {"outcome": outcome, "sheets_printed": sheets_printed}
     _audit(session, "PRINT_OUTCOME_RECORDED", request, job, user, origin, details, remarks)
+    if to_status == RequestStatus.PRINT_EXCEPTION:
+        _audit(session, "PRINT_EXCEPTION", request, job, user, origin, _quarantined(job), remarks)
     session.commit()
     return job
 
@@ -329,6 +357,8 @@ def verify(
     request.version += 1
     result = {"verification": verification.outcome}
     _audit(session, "PRINT_VERIFIED", request, job, user, origin, result, comments)
+    if not passed:
+        _audit(session, "PRINT_EXCEPTION", request, job, user, origin, _quarantined(job), comments)
     session.commit()
     session.refresh(job)
     return job

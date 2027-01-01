@@ -1,13 +1,13 @@
 # Development Progress
 
-**Handover 2027-01-01.** Phase 8 is built, tested, committed and pushed, and **awaits the owner's
-verification and approval**. Phase 9 has not started.
+**Handover 2027-01-01.** Phase 9 is built and tested, **not committed**, and **awaits the owner's
+verification and approval**. Phase 10 has not started.
 
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
 
-- **Last approved phase:** 7.
-- **Last completed phase:** 8.
-- **Next phase:** 9. Start only when the owner approves Phase 8 and asks for Phase 9.
+- **Last approved phase:** 8.
+- **Last completed phase:** 9.
+- **Next phase:** 10. Start only when the owner approves Phase 9 and asks for Phase 10.
 
 ## Phase status
 
@@ -20,8 +20,8 @@ verification and approval**. Phase 9 has not started.
 | 5 | Global serial control and ledger | Approved | `464a57d` | 2027-01-01 |
 | 6 | Print queue and cheque preview | Approved | `8007ce9` | 2027-01-01 |
 | 7 | Print outcome and verification | Approved | `b6e2d9c` | 2027-01-01 |
-| 8 | Dispatch and branch receipt | **Awaiting approval** | `9074337` | — |
-| 9 | Audit history and integration | Not started | — | — |
+| 8 | Dispatch and branch receipt | Approved | `9074337` | 2027-01-01 |
+| 9 | Audit history and integration | **Awaiting approval** | Not committed | — |
 | 10 | UAT, fixes and deployment preparation | Not started | — | — |
 
 ## Features implemented
@@ -36,8 +36,9 @@ verification and approval**. Phase 9 has not started.
 | 6 | Print Queue, Print Job Details, uncalibrated template, empty code configuration, three-up overlay, sample preview |
 | 7 | Print Once, permanent lock, single release of output, print outcome, physical verification, serial quarantine |
 | 8 | Dispatch of verified books, ledger-based slip with logged copies, courier details, branch receipt and discrepancy report |
+| 9 | Audit History with search, events for refused Print Once and print exceptions, last placeholder screen removed |
 
-Not built: Audit History screen, production deployment. Production printing
+Not built: production deployment. Production printing
 is disabled.
 
 ## Database
@@ -67,6 +68,7 @@ PostgreSQL, Alembic head `0007`.
 | Print jobs | `GET /admin/print-jobs`, `.../{request_id}`, `.../checklist`; `POST /admin/requests/{id}/consume-print-authorization`, `.../print-output`, `.../record-print-result`, `.../verify-print` |
 | Dispatch | `GET,POST /admin/dispatches`, `GET .../available`, `PUT .../{id}`, `POST .../{id}/mark-dispatched`, `GET .../{id}/dispatch-slip`, `POST .../{id}/dispatch-slip/print-record` |
 | Receipt | `GET /branch/dispatches`, `POST .../{id}/confirm-receipt`, `.../{id}/report-discrepancy` |
+| Audit | `GET /admin/audit?search=&before_id=` |
 
 ## Files
 
@@ -74,30 +76,26 @@ Layout: `backend/` (`app/{api,application,domain,infrastructure}`, `alembic/`, `
 (`src/{app,components,hooks,pages,services,test}`, `e2e/`), `deployment/`, `docs/`. The bank documents
 in `docs/` were not edited. Per-phase file lists: `git show --stat <commit>` (commits above).
 
-Latest phase (8):
-- **New:** `backend/alembic/versions/0007_dispatches.py`, `backend/app/{api,application,domain}/dispatch*.py`,
-  `backend/tests/test_dispatches.py`, `frontend/src/components/DispatchFacts.tsx`,
-  `frontend/src/pages/admin/{DispatchManagementPage,DispatchSlipPage}.tsx`,
-  `frontend/src/pages/dispatch.test.tsx`, `frontend/src/services/dispatchApi.ts`, `frontend/e2e/dispatch.spec.ts`
-- **Changed:** `backend/app/{main.py,infrastructure/models.py,domain/requests.py}`,
-  `backend/tests/{test_migrations,test_print_concurrency}.py`,
-  `frontend/src/app/{App.tsx,styles.css}`, `frontend/src/components/StatusBadge.tsx`,
-  `frontend/src/pages/branch/DispatchPages.tsx`, `frontend/src/services/apiClient.ts`, `CLAUDE.md`, `docs/`
+Latest phase (9):
+- **New:** `backend/app/{api/audit.py,application/audit_history.py}`, `backend/tests/test_audit.py`,
+  `frontend/src/pages/admin/{AuditPage,audit.test}.tsx`, `frontend/src/services/auditApi.ts`
+- **Changed:** `backend/app/{main.py,application/print_jobs.py,application/dispatches.py}`,
+  `frontend/src/app/{App.tsx,navigation.ts}`, `frontend/e2e/dispatch.spec.ts`, `CLAUDE.md`, `docs/`
+- **Removed:** `frontend/src/pages/PlaceholderPage.tsx`
 
 ## Outstanding bugs and open decisions
 
 No failing tests and no known functional bugs. Known gaps are in `TEST_RESULTS.md`.
 
 Open, all recorded in `DECISION_LOG.md`:
-- **Owner:** approve Phase 8 and choices P32–P37; supply a stationery reference in `docs/`; decide
+- **Owner:** approve Phase 9 and choices P38–P41; supply a stationery reference in `docs/`; decide
   whether the public repository is acceptable (O1).
 - **Bank:** D2 (print failure) and B1–B6.
 
 ## Git status
 
-Branch `phases-1-4` (the name is historical; it holds Phases 1–8), last code commit `9074337`, pushed to
-`origin`, **not merged into `main`**. This handover update is committed and pushed after it.
-The tracked macOS file `.DS_Store` shows
+Branch `phases-1-4` (the name is historical), last commit `fb287ff`, pushed to `origin`, **not merged
+into `main`**. Phase 9 is in the working tree, not committed. The tracked macOS file `.DS_Store` shows
 as modified and is deliberately left out of commits. Run `git status` for the current state.
 
 ## Environment
@@ -110,31 +108,28 @@ as modified and is deliberately left out of commits. Run `git status` for the cu
   at 101; no print jobs, so nothing to dispatch yet.
 - `../project-details/` must not be used.
 
-## Phase 8 verification checklist (pending)
+## Phase 9 verification checklist (pending)
 
 Print Once and dispatch cannot be undone. Use made-up requests. Demo logins are in `../README.md`.
 
-1. Sign in as `admin`. Print Queue → `CBR-2027-000002` → Print Once. Show the output, Print Now (cancel
-   the print dialog), record as printed with 18 sheets, tick every item, PASS.
-2. Dispatch Management: tick one book; both books of the request are ticked. Create the dispatch.
-3. Enter courier and tracking, Save. View Slip: serials 101–125 and 126–150, account masked.
-4. Print Slip twice: the second is marked `DUPLICATE COPY 2`.
-5. As `branch1`, My Dispatches shows nothing yet.
-6. As `admin`, Mark as Dispatched. As `branch1`, Confirm Receipt → Report Discrepancy.
-7. As `admin`, Dispatch Management shows the discrepancy.
-8. As `branch1`, Confirm Receipt: remarks are required. The request shows `RECEIVED` in history.
-9. As `branch2`, none of this dispatch is visible.
+1. As `admin`, Audit History lists earlier logins and requests, newest first. Search `login`, then
+   `CBR-2027-000002`.
+2. Take `CBR-2027-000002` through Print Once, printed (18 sheets), PASS, dispatch and receipt by
+   `branch1`. Search its number: each step is listed with its user.
+3. Take `CBR-2027-000004` through Print Once and record it as failed: `PRINT EXCEPTION` is listed with
+   your reason and the quarantined serials.
+4. No full account number appears anywhere in Audit History.
+5. As `branch1`, there is no Audit History menu item, and `/admin/audit` is not accessible.
 
-## Next: Phase 9 — Audit history and integration
+## Next: Phase 10 — UAT, fixes and deployment preparation
 
-- [ ] Audit History: user, action, module, record, date/time, remarks; search
-- [ ] Coverage check of audit events from login to receipt and exceptions
-- [ ] Navigation and end-to-end integration across all screens; remove any remaining mock data
-- [ ] API `/api/v1/admin/audit`
+- [ ] Backend, frontend, API integration and Playwright runs; regression
+- [ ] Manual UAT checklist; fix reported defects
+- [ ] Production Docker configuration, backup/restore, deployment guide, readiness checklist
 
 **Watch out for**
-- Audit events are already written for every action; Phase 9 reads them. No account numbers in them.
-- Dispatch events use entity type `DISPATCH` and the dispatch number.
+- Production printing stays disabled until stationery, coordinates, MICR and printer are validated and
+  Bank Operations approves. Never deploy without explicit authorization.
 
 ## History
 
@@ -145,3 +140,4 @@ Print Once and dispatch cannot be undone. Use made-up requests. Demo logins are 
 | 2027-01-01 | Phase 7 built, committed and pushed; awaiting approval |
 | 2027-01-01 | Handover documentation updated |
 | 2027-01-01 | Phase 7 approved; Phase 8 built, awaiting approval |
+| 2027-01-01 | Phase 8 committed, pushed and approved; Phase 9 built, awaiting approval |

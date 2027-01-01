@@ -91,7 +91,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | D14 | Splitting a request | Not specified | All books of a request go in one dispatch | 8 |
 | D15 | Discrepancy | Master: open and investigate; no way to close it | The branch reports it instead of confirming. The dispatch stays unreceived until the branch confirms receipt with remarks | 8 |
 
-## Implementation choices in Phase 8, awaiting owner confirmation
+## Implementation choices in Phase 8, accepted with the Phase 8 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -101,6 +101,15 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P35 | A branch sees a dispatch only after it is marked dispatched, and cannot print the slip |
 | P36 | A request stops at `RECEIVED`. `COMPLETED` is never set: the Master leaves who completes it to bank policy |
 | P37 | A branch can report one discrepancy per dispatch |
+
+## Implementation choices in Phase 9, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P38 | Audit History shows 100 events at a time with "Show older events". Search covers action, module, user, record and request number. No date filter or export |
+| P39 | Remarks show the reason and a few details (request, outcome, serials, copy number). Before/after data, IP address and correlation ID are stored but not shown |
+| P40 | Added events: `PRINT_ONCE_REFUSED` (repeated or failed Print Once, including failed allocation) and `PRINT_EXCEPTION`. Refusals of other actions are not recorded, apart from access denials |
+| P41 | Reading the audit history is not itself audited |
 
 ## Open: needs the bank or business owner
 
@@ -120,7 +129,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 |---|---|---|
 | O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Make the repository private if any of it is confidential or real |
 | O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
-| O3 | Phase 8 approval and choices P32–P37 | Awaiting the owner |
+| O3 | Phase 9 approval and choices P38–P41 | Awaiting the owner |
 
 ## Working agreements
 

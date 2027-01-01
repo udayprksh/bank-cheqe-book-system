@@ -7,6 +7,7 @@ import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AdminDashboardPage } from '../pages/admin/DashboardPage'
 import { AllRequestsPage } from '../pages/admin/AllRequestsPage'
+import { AuditPage } from '../pages/admin/AuditPage'
 import { DispatchManagementPage } from '../pages/admin/DispatchManagementPage'
 import { DispatchSlipPage } from '../pages/admin/DispatchSlipPage'
 import { PrintJobPage } from '../pages/admin/PrintJobPage'
@@ -20,11 +21,9 @@ import { DispatchesPage, ReceiptPage } from '../pages/branch/DispatchPages'
 import { HelpPage } from '../pages/branch/HelpPage'
 import { HistoryPage } from '../pages/branch/HistoryPage'
 import { EditRequestPage, NewRequestPage } from '../pages/branch/RequestFormPage'
-import { PlaceholderPage } from '../pages/PlaceholderPage'
 import type { Role } from '../services/authApi'
 import { navigation, type Screen } from './navigation'
 
-// Screens not listed here show a placeholder until their phase.
 const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> = {
   '/branch/dashboard': DashboardPage,
   '/branch/new-request': NewRequestPage,
@@ -40,11 +39,11 @@ const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> 
   '/admin/verify': VerificationPage,
   '/admin/dispatch-management': DispatchManagementPage,
   '/admin/dispatch-slips': DispatchSlipPage,
+  '/admin/audit': AuditPage,
 }
 
 function page(screen: Screen) {
   const Page = PAGES[screen.path]
-  if (!Page) return <PlaceholderPage screen={screen} />
   return <Page key={screen.path} title={screen.title} subtitle={screen.subtitle} />
 }
 

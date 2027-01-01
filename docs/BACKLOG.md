@@ -15,8 +15,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 5 | Global serial control and ledger | Global Serial Control, Allocation History | Approved |
 | 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Approved |
 | 7 | Print outcome and verification | Print Verification | Approved |
-| 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Awaiting approval |
-| 9 | Audit history and integration | Audit History | Not started |
+| 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Approved |
+| 9 | Audit history and integration | Audit History | Awaiting approval |
 | 10 | UAT, fixes and deployment preparation | All | Not started |
 
 Every phase ends with: tests run, `DEVELOPMENT_PROGRESS.md` and `TEST_RESULTS.md` updated, startup
@@ -167,11 +167,11 @@ only the destination branch can confirm.
 ## Phase 9 — Audit history and integration
 
 **Tasks**
-- [ ] Audit History: user, action, module, record, date/time, remarks; search
-- [ ] Coverage check across login/logout, submission, decisions, allocation, authorization, outcome,
+- [x] Audit History: user, action, module, record, date/time, remarks; search
+- [x] Coverage check across login/logout, submission, decisions, allocation, authorization, outcome,
       verification, dispatch, receipt, exceptions
-- [ ] Navigation and end-to-end integration across all screens
-- [ ] Remove any remaining mock data
+- [x] Navigation and end-to-end integration across all screens
+- [x] Remove any remaining mock data
 
 **API:** `/api/v1/admin/audit`.
 

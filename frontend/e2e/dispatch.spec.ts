@@ -86,4 +86,13 @@ test('A verified book is dispatched, its slip printed and its receipt confirmed'
   await expect(page.getByText(/Received by Branch User/).first()).toBeVisible()
   await page.getByRole('link', { name: 'My Dispatches' }).click()
   await expect(page.getByRole('row').filter({ hasText: dispatchNo })).toContainText('RECEIVED')
+  await logout()
+
+  // Every step of this request is in the audit trail.
+  await signIn(page, 'admin', 'Admin@123')
+  await page.getByRole('link', { name: 'Audit History' }).click()
+  await page.getByLabel('Search audit history').fill(requestNo)
+  for (const action of ['REQUEST SUBMITTED', 'REQUEST APPROVED', 'SERIALS ALLOCATED', 'PRINT VERIFIED', 'DISPATCHED', 'RECEIPT CONFIRMED']) {
+    await expect(page.getByRole('cell', { name: action, exact: true })).toBeVisible()
+  }
 })
