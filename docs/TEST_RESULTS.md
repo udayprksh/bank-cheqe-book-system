@@ -265,3 +265,7 @@ Frontend typecheck passed, 44 unit tests passed, build passed (bundle-size warni
 passed. Checked by screenshot: sample preview and released output show the scan; the browser print
 view shows the data without it. The paint-out of the red notes was refined after these runs (image
 only). Not tested: a real printer or real stationery.
+
+**Print view matches the screen (later on 2027-01-01):** typecheck, 44 unit tests, build and the
+end-to-end tests passed. An A4 PDF of the output had 7 pages for 20 leaves, with the data in the
+on-screen places and no scan. Not tested: a real printer or real stationery.

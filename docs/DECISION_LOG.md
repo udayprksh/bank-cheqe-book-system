@@ -132,7 +132,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | ID | Decision |
 |---|---|
 | D18 | A request is printed again with the same serials, as often as needed, until Pass or Cancel. Pass locks the numbers. Cancel needs a reason and blocks them. Pass keeps the 13 checks; no second admin approves a reprint. Printer, sheet count and stationery batch are no longer recorded. Replaces the v1.5 rule of no reprint (D2) and choices P28, P29 and P30 |
-| D19 | On screen, the sample preview and the released output are shown on a scan of the stationery (`docs/cheque-book-format.jpeg`, red notes painted out). The scan is never printed; printed output is unchanged. Its positions are for viewing, not print coordinates |
+| D19 | On screen, the sample preview and the released output are shown on a scan of the stationery (`docs/cheque-book-format.jpeg`, red notes painted out). The scan is never printed. The printed data takes the same places as on screen, one sheet to a page with no margin, on the owner's report that print view differed. These places are not calibrated print coordinates |
 
 ## Implementation choices in database hardening, accepted with its approval on 2027-01-01
 
