@@ -14,8 +14,8 @@ Replaces the 0–11 phase roadmap in the Development and Testing Plan v1.1.
 | 4 | Admin dashboard and request review | Admin Dashboard, All Requests, Review, Details | Approved |
 | 5 | Global serial control and ledger | Global Serial Control, Allocation History | Approved |
 | 6 | Print queue and cheque preview | Print Queue, Print Job Details, Preview | Approved |
-| 7 | Print outcome and verification | Print Verification | Awaiting approval |
-| 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Not started |
+| 7 | Print outcome and verification | Print Verification | Approved |
+| 8 | Dispatch and branch receipt | Dispatch Management, Dispatch Slip, My Dispatches, Confirm Receipt | Awaiting approval |
 | 9 | Audit history and integration | Audit History | Not started |
 | 10 | UAT, fixes and deployment preparation | All | Not started |
 
@@ -153,10 +153,10 @@ production-printable can be produced.
 ## Phase 8 — Dispatch and branch receipt
 
 **Tasks**
-- [ ] Select verified books for one destination branch; create dispatch and number
-- [ ] Slip generated from the ledger; copies marked and logged
-- [ ] Courier and tracking; mark dispatched
-- [ ] Branch: My Dispatches, Confirm Receipt, remarks, discrepancy
+- [x] Select verified books for one destination branch; create dispatch and number
+- [x] Slip generated from the ledger; copies marked and logged
+- [x] Courier and tracking; mark dispatched
+- [x] Branch: My Dispatches, Confirm Receipt, remarks, discrepancy
 
 **API:** `/api/v1/admin/dispatches/*`, `/api/v1/branch/dispatches/*`.
 **Tables:** `dispatches`, `dispatch_items`, `dispatch_slips`.

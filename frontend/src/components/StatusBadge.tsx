@@ -16,6 +16,8 @@ const STYLES: Record<string, string> = {
   DISPATCHED: 'st-dispatched',
   RECEIVED: 'st-received',
   COMPLETED: 'st-received',
+  // Dispatches.
+  PREPARED: 'st-prepared',
   // Sequence control and ledger rows.
   ACTIVE: 'st-printed',
   PAUSED: 'st-failed',

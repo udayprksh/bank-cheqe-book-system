@@ -218,3 +218,7 @@ a.btn{text-decoration:none;display:inline-block}
 a.nav-btn, a.btn, a.linklike { text-decoration: none; }
 @media (min-width: 721px) { .filter-row .filter-input { width: 300px; } }
 .field-error { color: var(--red); font-size: 11px; }
+
+/* Dispatch slip. */
+.print-paper .slip-items th,.print-paper .slip-items td{border-bottom:1px solid #e7edf4;padding:6px;font-size:10px;text-align:left;width:auto;color:inherit}
+.slip-copy{text-align:center;font-weight:800;letter-spacing:2px;border:2px solid currentColor;padding:4px;margin-bottom:10px}

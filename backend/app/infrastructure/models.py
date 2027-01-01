@@ -353,6 +353,83 @@ class ChequeBook(Base):
     print_job_id: Mapped[int] = mapped_column(ForeignKey("print_jobs.id"))
     verification_id: Mapped[int | None] = mapped_column(ForeignKey("print_verifications.id"))
     book_status: Mapped[str] = mapped_column(String(10))
+    dispatch_id: Mapped[int | None] = mapped_column(ForeignKey("dispatches.id"))
     received_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
 
     assignment: Mapped[SerialAssignment] = relationship()
+
+
+class Dispatch(Base):
+    """One parcel for one branch. Triggers keep it moving forward only."""
+
+    __tablename__ = "dispatches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    dispatch_no: Mapped[str] = mapped_column(String(20), unique=True)
+    slip_no: Mapped[str] = mapped_column(String(20), unique=True)
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
+    delivery_address_snapshot: Mapped[list] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(String(10))
+    version: Mapped[int]
+    mode: Mapped[str] = mapped_column(String(20))
+    courier_name: Mapped[str | None] = mapped_column(String(100))
+    tracking_no: Mapped[str | None] = mapped_column(String(100))
+    dispatch_date: Mapped[date]
+    remarks: Mapped[str | None] = mapped_column(String(500))
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    dispatched_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    dispatched_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    discrepancy_note: Mapped[str | None] = mapped_column(String(500))
+    discrepancy_reported_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    discrepancy_reported_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    received_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    received_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    receipt_remarks: Mapped[str | None] = mapped_column(String(500))
+
+    branch: Mapped[Branch] = relationship()
+    created_by_user: Mapped[User] = relationship(foreign_keys=[created_by])
+    dispatched_by_user: Mapped[User | None] = relationship(foreign_keys=[dispatched_by])
+    discrepancy_user: Mapped[User | None] = relationship(foreign_keys=[discrepancy_reported_by])
+    received_by_user: Mapped[User | None] = relationship(foreign_keys=[received_by])
+    items: Mapped[list["DispatchItem"]] = relationship(order_by="DispatchItem.id")
+    slips: Mapped[list["DispatchSlip"]] = relationship(order_by="DispatchSlip.copy_number")
+
+
+class DispatchItem(Base):
+    """One row per book. Append-only."""
+
+    __tablename__ = "dispatch_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    dispatch_id: Mapped[int] = mapped_column(ForeignKey("dispatches.id"), index=True)
+    cheque_book_id: Mapped[int] = mapped_column(ForeignKey("cheque_books.id"), unique=True)
+    serial_assignment_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("serial_assignment_ledger.id", name="fk_dispatch_items_serial_assignment_id"),
+        unique=True,
+    )
+    serial_start_snapshot: Mapped[int] = mapped_column(BigInteger)
+    serial_end_snapshot: Mapped[int] = mapped_column(BigInteger)
+
+    book: Mapped[ChequeBook] = relationship()
+    assignment: Mapped[SerialAssignment] = relationship()
+
+
+class DispatchSlip(Base):
+    """One row per printed copy of a slip. Append-only."""
+
+    __tablename__ = "dispatch_slips"
+    __table_args__ = (
+        UniqueConstraint("dispatch_id", "copy_number", name="uq_dispatch_slips_dispatch_copy"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    dispatch_id: Mapped[int] = mapped_column(ForeignKey("dispatches.id"))
+    copy_number: Mapped[int]
+    duplicate_flag: Mapped[bool]
+    printed_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    printed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    content_hash: Mapped[str] = mapped_column(String(64))
+
+    printed_by_user: Mapped[User] = relationship()

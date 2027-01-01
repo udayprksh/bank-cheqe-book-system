@@ -73,7 +73,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P25 | With no stationery reference, the template has no dimensions or coordinates and the preview is a schematic, not to scale |
 | P26 | The queue follows Master v1.5 (approved requests, no job until Print Once), not the prototype's job list with retries. The sample preview is hidden when the browser prints |
 
-## Implementation choices in Phase 7, awaiting owner confirmation
+## Implementation choices in Phase 7, accepted with the Phase 7 approval on 2027-01-01
 
 | ID | Choice |
 |---|---|
@@ -82,6 +82,25 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | P29 | Print Now works once. The browser's own print menu cannot be blocked; print-room procedure must cover it |
 | P30 | A failed or uncertain outcome goes straight to `PRINT_EXCEPTION` with the ranges `VOID`. "Printed" needs the exact sheet count. The print time is the time the outcome is recorded |
 | P31 | No replacement process is built. A new request for the same account and product warns as a duplicate and names the exception request |
+
+## Approved on 2027-01-01 (owner, at the start of Phase 8)
+
+| ID | Topic | Conflict or gap | Decision | Phase |
+|---|---|---|---|---|
+| D13 | Requests per dispatch | Master's table gives a dispatch one `request_id`; prototype and backlog select books per branch | One dispatch may hold several requests of one branch. `dispatches` has no `request_id` | 8 |
+| D14 | Splitting a request | Not specified | All books of a request go in one dispatch | 8 |
+| D15 | Discrepancy | Master: open and investigate; no way to close it | The branch reports it instead of confirming. The dispatch stays unreceived until the branch confirms receipt with remarks | 8 |
+
+## Implementation choices in Phase 8, awaiting owner confirmation
+
+| ID | Choice |
+|---|---|
+| P32 | A prepared dispatch cannot be cancelled and books cannot be removed from it. The prototype has neither action |
+| P33 | Slip number `DS-<year>-<number>` is fixed per dispatch. Each print is logged as a copy; copy 2 onwards is marked DUPLICATE COPY. The slip is left out of the browser's own print menu unless a copy was just logged, but the browser cannot be fully controlled |
+| P34 | Courier, tracking number and remarks are optional. Handover details cannot change once dispatched |
+| P35 | A branch sees a dispatch only after it is marked dispatched, and cannot print the slip |
+| P36 | A request stops at `RECEIVED`. `COMPLETED` is never set: the Master leaves who completes it to bank policy |
+| P37 | A branch can report one discrepancy per dispatch |
 
 ## Open: needs the bank or business owner
 
@@ -101,7 +120,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 |---|---|---|
 | O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Make the repository private if any of it is confidential or real |
 | O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
-| O3 | Phase 7 approval and choices P27–P31 | Awaiting the owner |
+| O3 | Phase 8 approval and choices P32–P37 | Awaiting the owner |
 
 ## Working agreements
 

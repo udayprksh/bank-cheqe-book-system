@@ -46,7 +46,7 @@ MIN_BOOKS, MAX_BOOKS = 1, 20
 # Waiting for a Head Office decision.
 PENDING_REVIEW = (S.SUBMITTED, S.RESUBMITTED, S.UNDER_REVIEW)
 
-# Allowed status changes up to verification. Later phases extend this.
+# Allowed status changes up to branch receipt.
 TRANSITIONS: dict[S, tuple[S, ...]] = {
     S.SUBMITTED: (S.UNDER_REVIEW,),
     S.RESUBMITTED: (S.UNDER_REVIEW,),
@@ -56,6 +56,8 @@ TRANSITIONS: dict[S, tuple[S, ...]] = {
     S.PRINT_READY: (S.PRINT_ATTEMPT_CONSUMED,),
     S.PRINT_ATTEMPT_CONSUMED: (S.PRINTED_PENDING_VERIFICATION, S.PRINT_EXCEPTION),
     S.PRINTED_PENDING_VERIFICATION: (S.PRINT_VERIFIED_APPROVED, S.PRINT_EXCEPTION),
+    S.PRINT_VERIFIED_APPROVED: (S.DISPATCHED,),
+    S.DISPATCHED: (S.RECEIVED,),
     S.RETURNED: (S.RESUBMITTED,),
 }
 

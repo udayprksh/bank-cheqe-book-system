@@ -2,14 +2,13 @@
 
 ## Current position (2027-01-01)
 
-The Phase 7 results below are the latest. They cover the code in commit `b6e2d9c`; tests were not rerun
-for the handover, and no code has changed since.
+The Phase 8 results below are the latest. They cover the uncommitted Phase 8 code.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
-| Backend | 139 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
-| Frontend | 36 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
-| End to end | 8 passed | `npm run e2e` (`frontend/`) |
+| Backend | 157 passed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Frontend | 41 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
+| End to end | 9 passed | `npm run e2e` (`frontend/`) |
 
 **Outstanding bugs:** no failing tests and no known functional bugs.
 
@@ -17,10 +16,32 @@ for the handover, and no code has changed since.
 - At about 1200px wide, the Admin tables need sideways scrolling to show Status and Action. The
   request number also opens the request.
 - Backend tests show one deprecation warning about `httpx`.
+- The frontend build warns that the script bundle is just over 500 kB.
 - The end-to-end database is not emptied between runs; `pytest` empties it.
 - Not checked: phone and tablet widths, large request volumes, setup from a fresh clone on another
   machine. There is no CI.
-- Phase 7 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+- Phase 8 still needs the owner's manual verification (checklist in `DEVELOPMENT_PROGRESS.md`).
+
+## Phase 8 — 2027-01-01
+
+| Check | Result |
+|---|---|
+| Backend: `pytest` (adds ledger serials, unverified and dispatched books refused, one branch, handover, receipt, other-branch refusal, discrepancy, slip copies, database protection, simultaneous dispatch) | 157 passed, 1 warning (the `httpx` notice) |
+| Frontend: typecheck and build | Passed, with the bundle size warning |
+| Frontend: `npm test` | 41 passed |
+| End to end: `npm run e2e` (adds verification to dispatch, slip copies and branch receipt) | 9 passed |
+| Docker: rebuild with migration `0007` on the existing database | Healthy |
+| Screens: Dispatch Management, Dispatch Slip and Confirm Receipt, from end-to-end screenshots | Checked at desktop width |
+
+**Fixed during the phase**
+- The new end-to-end test looked for a heading the popup does not have.
+- The new simultaneous-dispatch test reused a stale user object and failed; the test now loads it
+  afresh. Marking as dispatched now sets the user before the status, to avoid the same ordering trap.
+
+**Limits of this testing**
+- The slip was not printed on paper. A one-book slip was one A4 page as a PDF; long slips were not
+  checked.
+- The discrepancy flow is covered by backend and component tests, not end to end.
 
 ## Phase 7 — 2027-01-01
 

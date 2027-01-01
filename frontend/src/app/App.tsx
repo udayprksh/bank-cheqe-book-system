@@ -7,6 +7,8 @@ import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { AdminDashboardPage } from '../pages/admin/DashboardPage'
 import { AllRequestsPage } from '../pages/admin/AllRequestsPage'
+import { DispatchManagementPage } from '../pages/admin/DispatchManagementPage'
+import { DispatchSlipPage } from '../pages/admin/DispatchSlipPage'
 import { PrintJobPage } from '../pages/admin/PrintJobPage'
 import { PrintQueuePage } from '../pages/admin/PrintQueuePage'
 import { ReviewPage } from '../pages/admin/ReviewPage'
@@ -36,6 +38,8 @@ const PAGES: Record<string, ComponentType<{ title: string; subtitle: string }>> 
   '/admin/sequence': SerialControlPage,
   '/admin/print-queue': PrintQueuePage,
   '/admin/verify': VerificationPage,
+  '/admin/dispatch-management': DispatchManagementPage,
+  '/admin/dispatch-slips': DispatchSlipPage,
 }
 
 function page(screen: Screen) {
