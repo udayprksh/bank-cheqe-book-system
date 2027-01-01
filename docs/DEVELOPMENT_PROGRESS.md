@@ -75,8 +75,8 @@ No failing tests and no known functional bugs. Known issues are listed in `TEST_
 
 ### Git status
 
-Phases 1–4 are committed on branch `phases-1-4`, created from `main` (`1ac1a6b`). **Not pushed and
-not merged into `main`.** `.DS_Store` changes were left out. Run `git log` and `git status` for the
+Phases 1–4 are committed on branch `phases-1-4`, created from `main` (`1ac1a6b`), and pushed to
+`origin`. **Not merged into `main`.** The GitHub repository is public. `.DS_Store` changes were left out. Run `git log` and `git status` for the
 current state.
 
 ### Environment
