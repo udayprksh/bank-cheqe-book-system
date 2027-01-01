@@ -47,30 +47,19 @@ def release(client, request):
     return post(client, request, "print-output", version=request.version)
 
 
-def result(client, request, outcome="PRINTED", sheets=18, remarks=None):
-    return post(
-        client,
-        request,
-        "record-print-result",
-        version=request.version,
-        outcome=outcome,
-        sheets_printed=sheets,
-        print_location="Print room 1",
-        stationery_batch_ref="BATCH-1",
-        remarks=remarks,
-    )
-
-
-def check(client, request, outcome="PASS", checklist=ALL, comments=None):
+def check(client, request, checklist=ALL, comments=None):
     return post(
         client,
         request,
         "verify-print",
         version=request.version,
-        outcome=outcome,
         checklist=checklist,
         comments=comments,
     )
+
+
+def cancel(client, request, reason="Wrong customer name"):
+    return post(client, request, "cancel-print", version=request.version, reason=reason)
 
 
 def statuses(db) -> tuple[set[str], set[str]]:
@@ -168,79 +157,93 @@ def test_a_failure_part_way_rolls_everything_back(client, ready, db, monkeypatch
     assert db.scalar(select(func.count()).select_from(SerialAssignment)) == 0
 
 
-def test_output_has_the_full_account_and_is_released_once(client, ready, db):
+def test_reprinting_keeps_the_serials_and_counts_each_print(client, ready, db):
     request = ready()
-    assert release(client, request).status_code == 409  # before Print Once
+    assert release(client, request).status_code == 409  # no serials yet
     print_once(client, request)
 
     first = release(client, request)
+    first_time = client.get(f"{JOBS}/{request.id}").json()["output_released_at"]
+    second = release(client, request)
 
     assert first.headers["cache-control"] == "no-store"
+    assert second.json() == first.json()
     body = first.json()
     assert body["test_only"] is True
     assert [len(book) for book in body["books"]] == [9, 9]
     leaf = body["books"][1][0]["leaves"][0]
     assert (leaf["cheque_number"], leaf["account_number"]) == ("126", ACCOUNT)
-    assert release(client, request).status_code == 409
-    assert events(db, "PRINT_OUTPUT_RELEASED") == 1
+    job = client.get(f"{JOBS}/{request.id}").json()
+    assert (job["print_count"], job["output_released_at"]) == (2, first_time)
+    assert counters(db)["SB"] == 151
+    assert statuses(db) == ({"ALLOCATED"}, {"AUTHORIZED"})
+    assert events(db, "PRINT_OUTPUT_RELEASED") == 2
     audited = db.scalars(select(AuditEvent)).all()
     assert all(ACCOUNT not in f"{e.before_json}{e.after_json}{e.reason}" for e in audited)
 
 
-def test_printed_then_passed(client, ready, db):
+def test_pass_locks_the_serials_and_ends_printing(client, ready, db):
     request = ready()
     print_once(client, request)
-    assert result(client, request).status_code == 409  # output not released yet
+    assert check(client, request).status_code == 409  # nothing printed yet
     release(client, request)
-    assert result(client, request, sheets=17).status_code == 422
+    assert check(client, request, ALL | {"quality": False}).status_code == 422
 
-    assert result(client, request).json()["status"] == "PRINTED_PENDING_VERIFICATION"
-    assert statuses(db) == ({"PRINTED"}, {"PRINTED"})
-    partial = ALL | {"quality": False}
-    assert check(client, request, checklist=partial).status_code == 422
     body = check(client, request).json()
 
     assert body["status"] == "PRINT_VERIFIED_APPROVED"
-    assert body["print_locked"] is True
+    assert body["outcome"] == "PRINTED"
     assert body["verification"]["verified_by"] == "Head Office Admin"
     assert statuses(db) == ({"VERIFIED"}, {"VERIFIED"})
-    assert check(client, request, "FAIL", {}, "again").status_code == 409
-    assert print_once(client, request).status_code == 409
+    for refused in (release, check, cancel, print_once):
+        assert refused(client, request).status_code == 409
 
 
-@pytest.mark.parametrize("outcome", ["FAILED", "UNCERTAIN"])
-def test_a_failed_or_uncertain_print_quarantines_the_range(client, ready, db, outcome):
+@pytest.mark.parametrize("printed", [False, True])
+def test_cancel_blocks_the_numbers_for_good(client, ready, db, printed):
     request = ready()
     print_once(client, request)
-    assert result(client, request, outcome, 0).status_code == 422  # needs remarks
+    if printed:
+        release(client, request)
+    assert cancel(client, request, "  ").status_code == 422  # needs a reason
 
-    body = result(client, request, outcome, 0, "Printer jammed").json()
+    body = cancel(client, request).json()
 
     assert body["status"] == "PRINT_EXCEPTION"
+    assert body["cancel_reason"] == "Wrong customer name"
     assert statuses(db) == ({"VOID"}, {"EXCEPTION"})
     assert counters(db)["SB"] == 151  # the numbers are not given back
-    assert release(client, request).status_code == 409
-    assert print_once(client, request).status_code == 409
+    for refused in (release, check, cancel, print_once):
+        assert refused(client, request).status_code == 409
+    assert events(db, "PRINT_EXCEPTION") == 1
 
 
-def test_a_failed_verification_quarantines_the_range(client, ready, db):
+@pytest.mark.parametrize(
+    "ending, status",
+    [(check, "PRINT_VERIFIED_APPROVED"), (cancel, "PRINT_EXCEPTION")],
+)
+def test_a_job_recorded_as_printed_before_the_change_can_still_end(
+    client, ready, db, ending, status
+):
     request = ready()
     print_once(client, request)
     release(client, request)
-    result(client, request)
-    assert check(client, request, "FAIL", {}).status_code == 422  # needs a reason
+    # The state the removed outcome form left behind.
+    db.execute(text("UPDATE print_jobs SET outcome = 'PRINTED'"))
+    db.execute(text("UPDATE serial_assignment_ledger SET allocation_status = 'PRINTED'"))
+    db.execute(text("UPDATE cheque_books SET book_status = 'PRINTED'"))
+    db.execute(text("UPDATE cheque_book_requests SET status = 'PRINTED_PENDING_VERIFICATION'"))
+    db.commit()
 
-    body = check(client, request, "FAIL", {}, "Wrong alignment").json()
-
-    assert body["status"] == "PRINT_EXCEPTION"
-    assert statuses(db) == ({"VOID"}, {"EXCEPTION"})
+    assert release(client, request).status_code == 409
+    assert ending(client, request).json()["status"] == status
 
 
 @pytest.mark.parametrize(
     "statement",
     [
         "UPDATE print_jobs SET print_locked = false",
-        "UPDATE print_jobs SET print_attempt_count = 2",
+        "UPDATE print_jobs SET print_attempt_count = 5",
         "UPDATE print_jobs SET output_released_at = NULL",
         "UPDATE print_jobs SET outcome = 'PRINTED'",
         "DELETE FROM print_jobs",
@@ -248,15 +251,30 @@ def test_a_failed_verification_quarantines_the_range(client, ready, db):
         "UPDATE cheque_print_templates SET scaling_profile = 'changed'",
     ],
 )
-def test_the_database_keeps_the_lock_and_quarantine(client, ready, db, statement):
+def test_the_database_keeps_a_closed_job_closed(client, ready, db, statement):
     request = ready()
     print_once(client, request)
     release(client, request)
-    result(client, request, "FAILED", 0, "Spoiled")
+    cancel(client, request)
 
     with pytest.raises(DBAPIError):
         with db.begin_nested():
             db.execute(text(statement))
+
+
+def test_the_database_never_lowers_the_print_count(client, ready, db):
+    request = ready()
+    print_once(client, request)
+    release(client, request)
+    release(client, request)
+
+    for statement in (
+        "UPDATE print_jobs SET print_attempt_count = 1",
+        "UPDATE print_jobs SET output_released_at = now() + interval '1 day'",
+    ):
+        with pytest.raises(DBAPIError):
+            with db.begin_nested():
+                db.execute(text(statement))
 
 
 def test_jobs_are_listed_and_branch_users_are_refused(client, ready, db, sign_in):
@@ -268,7 +286,12 @@ def test_jobs_are_listed_and_branch_users_are_refused(client, ready, db, sign_in
 
     sign_in("branch1")
     assert client.get(JOBS).status_code == 403
-    for action in ("consume-print-authorization", "print-output", "verify-print"):
+    for action in (
+        "consume-print-authorization",
+        "print-output",
+        "verify-print",
+        "cancel-print",
+    ):
         assert post(client, request, action, version=1).status_code in (403, 422)
     assert release(client, request).status_code == 403
     # The branch sees the status, never the serial or print details.
@@ -277,7 +300,7 @@ def test_jobs_are_listed_and_branch_users_are_refused(client, ready, db, sign_in
     assert db.scalar(select(func.count()).select_from(SerialSequenceControl)) == 2
 
 
-def test_there_is_no_reprint_retry_or_unlock_route(app):
+def test_there_is_no_release_unlock_or_reset_route(app):
     paths = app.openapi()["paths"]
     actions = {
         path.removeprefix(ADMIN + "/{request_id}/")
@@ -292,7 +315,7 @@ def test_there_is_no_reprint_retry_or_unlock_route(app):
         "reject",
         "consume-print-authorization",
         "print-output",
-        "record-print-result",
         "verify-print",
+        "cancel-print",
     }
-    assert not [p for p in paths if any(w in p for w in ("reprint", "retry", "unlock", "reset"))]
+    assert not [p for p in paths if any(w in p for w in ("release", "retry", "unlock", "reset"))]

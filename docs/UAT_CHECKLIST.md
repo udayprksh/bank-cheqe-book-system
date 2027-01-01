@@ -1,6 +1,6 @@
 # UAT Checklist
 
-Master v1.5 section 16, in order. Use made-up data only. Print Once and dispatch cannot be undone.
+Master v1.5 section 16, in order. Use made-up data only. Assigning serials, Pass, Cancel and dispatch cannot be undone.
 
 **Setup:** `docker compose up -d --build --wait`, then http://localhost:5173. Logins are in
 `../README.md`. "Branch A" is `branch1`, "Branch B" is `branch2`.
@@ -18,18 +18,18 @@ each range follows the last one in Global Serial Control.
 | 04 | Branch A: submit SB, 25 leaves | Appears in Admin Request Review; no serials | Yes | |
 | 05 | Return one request and reject another | Reason required; history updated | Yes | |
 | 06 | Approve a request | `PRINT READY`; serial counters unchanged | Yes | |
-| 07 | Print Once the first SB request (1 book, 25) | Serials 101–125; next SB 126 | Yes | |
-| 08 | Print Once an SB request from Branch B | 126–150 | Yes | |
-| 09 | Print Once the first CA request (25) | `CA_FAMILY` 101–125 | Yes | |
-| 10 | Print Once a CC then an OD request (25) | CC 126–150; OD 151–175 | Yes | |
+| 07 | Print the first SB request (1 book, 25) | Serials 101–125; next SB 126 | Yes | |
+| 08 | Print an SB request from Branch B | 126–150 | Yes | |
+| 09 | Print the first CA request (25) | `CA_FAMILY` 101–125 | Yes | |
+| 10 | Print a CC then an OD request (25) | CC 126–150; OD 151–175 | Yes | |
 | 11 | Compare 07 and 09 | Both groups start at 101 | Yes | |
-| 12 | Print Once a request for 2 books of 25 | Two consecutive ranges, two history rows | Yes | |
-| 13 | Two Admin sessions Print Once different SB requests together | No overlap or gap | Yes | |
-| 14 | Press Print Once again, or reopen the request | Not possible | Yes | |
-| 15 | Show Print Output, reload the page | Output cannot be shown again; still locked | Yes | |
-| 16 | Record the print as printed | `PRINTED PENDING VERIFICATION`; not offered for dispatch | Yes | |
-| 17 | Tick every item, PASS | `PRINT VERIFIED APPROVED`; offered for dispatch | Yes | |
-| 18 | On another job, FAIL with a reason | `PRINT EXCEPTION`; serials void; no reprint | Yes | |
+| 12 | Print a request for 2 books of 25 | Two consecutive ranges, two history rows | Yes | |
+| 13 | Two Admin sessions print different SB requests for the first time together | No overlap or gap | Yes | |
+| 14 | Print Again before Pass | Same numbers; print count goes up; next serial unchanged | Yes | |
+| 15 | Print, reload the page, then Print Again | Output is cleared, then shown again with the same numbers | Yes | |
+| 16 | Open a job that has not been printed | Pass is not available; not offered for dispatch | Yes | |
+| 17 | Tick every item, Pass | `PRINT VERIFIED APPROVED`; offered for dispatch; no more printing | Yes | |
+| 18 | On another job, Cancel Print with a reason | `PRINT EXCEPTION`; serials void; no more printing | Yes | |
 | 19 | Create a dispatch; View Slip | Ranges match Global Serial Control history | Yes | |
 | 20 | Try to change a serial on the slip | No field for it | Yes | |
 | 21 | Print Slip twice | Second is `DUPLICATE COPY 2`; both in Audit History | Yes | |

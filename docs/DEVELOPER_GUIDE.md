@@ -62,7 +62,7 @@ Rights of the application account, `cheque_runtime`. Read = `SELECT`, Add = `INS
 | `request_history` | Status changes | Yes | Yes | No | No |
 | `serial_sequence_controls` | Next serial of `SB` and `CA_FAMILY` | Yes | No | Yes | No |
 | `serial_assignment_ledger` | Serial range of each book | Yes | Yes | Status only | No |
-| `print_jobs` | Print Once and its outcome | Yes | Yes | Yes | No |
+| `print_jobs` | Print job, print count, Pass or Cancel | Yes | Yes | Yes | No |
 | `print_verifications` | PASS or FAIL | Yes | Yes | No | No |
 | `cheque_books` | Status of each physical book | Yes | Yes | Yes | No |
 | `dispatches` | Parcels | Yes | Yes | Yes | No |
@@ -108,7 +108,7 @@ Serial counters:
 select sequence_group, next_serial, active from serial_sequence_controls;
 ```
 
-Serials issued (empty until a Print Once):
+Serials issued (empty until a first print):
 
 ```sql
 select * from serial_assignment_ledger;
@@ -143,6 +143,68 @@ select version_num from alembic_version;
   an entry in `backend/app/infrastructure/db_permissions.py`.
 - `docker compose down` keeps the data. `docker compose down -v` **deletes it**.
 - Automated tests use a separate `bank_cheque_test` database. `pytest` empties it, not your development data.
+
+## Sessions and account lockout
+
+| Rule | Default | Setting |
+|---|---|---|
+| Session ends after this long with no requests | 30 minutes | `SESSION_IDLE_MINUTES` |
+| Session ends this long after sign-in, even if active | 8 hours | `SESSION_MAX_HOURS` |
+| Account locks after this many wrong passwords in a row | 5 | `MAX_FAILED_LOGINS` |
+
+A successful sign-in resets the wrong-password count. A `LOCKED` account stays locked until someone
+unlocks it, and its open sessions stop working. These defaults are decisions P2 and P3 in
+`DECISION_LOG.md`, to be replaced by the bank's own standards when supplied.
+
+Unlock (also resets the count):
+
+```bash
+docker compose exec backend python -m app.cli set-status branch1 ACTIVE
+```
+
+### Change the values (Docker, development)
+
+Setting them in `.env` alone does **nothing** here: `docker-compose.yml` does not pass them to the
+backend.
+
+1. In `docker-compose.yml`, add these lines under `x-app-environment`, indented like the others:
+
+```yaml
+  SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+  SESSION_MAX_HOURS: ${SESSION_MAX_HOURS:-8}
+  MAX_FAILED_LOGINS: ${MAX_FAILED_LOGINS:-5}
+```
+
+2. In `.env`, set the values you want. For one hour of inactivity:
+
+```
+SESSION_IDLE_MINUTES=60
+```
+
+3. Recreate the backend:
+
+```bash
+docker compose up -d --wait backend
+```
+
+4. Check what the backend received:
+
+```bash
+docker compose exec backend python -c "from app.config import get_settings as g; s=g(); print(s.session_idle_minutes, s.session_max_hours, s.max_failed_logins)"
+```
+
+For a session that ends one hour after sign-in whatever the activity, set `SESSION_MAX_HOURS=1`.
+Both session settings are whole numbers.
+
+### Other ways of running
+
+- **Backend run by hand** (`uvicorn`, see `README.md`): put the values in `.env` and restart it.
+  `pytest` reads the same `.env`, so remove them before running tests.
+- **Production:** set them in `deployment/production/.env`, which already lists all three, then run
+  the start command in `DEPLOYMENT.md`.
+
+New session limits also apply to people already signed in. Raising `MAX_FAILED_LOGINS` does not unlock
+a locked account.
 
 ## Logs
 

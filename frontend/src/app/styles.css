@@ -159,6 +159,24 @@ a.btn{text-decoration:none;display:inline-block}
 .leaf-customer{align-self:end;justify-self:end;font-weight:700}
 .leaf-bottom{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;border-top:1px solid #edf1f6;padding-top:8px}
 .leaf-blank{grid-row:1/-1;place-self:center;color:var(--muted)}
+/* On screen the sheet is shown on a scan of the stationery, so it looks like the cheque. The scan is
+   never printed: the cheques are already on the paper. Positions here are for viewing only, not
+   print coordinates. */
+@media screen{
+  .sheet{container-type:inline-size;position:relative;aspect-ratio:1131/1600;border-style:solid;background:#fff url('../assets/cheque-stationery.jpg') center/100% 100%}
+  .sheet .leaf{position:absolute;left:0;right:0;height:31.3125%;min-height:0;display:block;padding:0;border:0;font-size:1.5cqw;white-space:nowrap}
+  .sheet .leaf:nth-child(1){top:1.5625%}
+  .sheet .leaf:nth-child(2){top:32.875%}
+  .sheet .leaf:nth-child(3){top:64.1875%}
+  .sheet .leaf>div:not(.leaf-blank){position:absolute}
+  .sheet .leaf-address{left:14.8%;top:18.4%;translate:0 -50%;display:flex;font-size:1.35cqw}
+  .sheet .leaf-address>div+div::before{content:',\00a0'}
+  .sheet .leaf-account{left:12.7%;top:54.9%;translate:0 -50%;border:0;padding:0;font-size:1.7cqw;font-weight:700}
+  .sheet .leaf-label{display:none}
+  .sheet .leaf-customer{right:3.8%;top:71.5%;translate:0 -50%}
+  .sheet .leaf-bottom{left:7%;right:20%;top:91%;translate:0 -50%;flex-wrap:nowrap;border:0;padding:0;gap:2cqw}
+  .sheet .leaf-blank{position:absolute;top:50%;left:50%;translate:-50% -50%}
+}
 /* The sample preview is for the screen only. */
 @media print{.sheet-preview{display:none!important}}
 /* With released output on screen, only its sheets print, one per page. Everything else is removed

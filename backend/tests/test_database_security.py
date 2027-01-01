@@ -17,8 +17,8 @@ from app.infrastructure.database import get_engine
 from app.infrastructure.db_permissions import TABLES
 from app.infrastructure.models import ChequeBook, PrintJob, SerialAssignment
 from app.seed import seed_demo
-from tests.conftest import ALEMBIC_INI, elevated
-from tests.test_print_jobs import check, print_once, release, result
+from tests.conftest import ALEMBIC_INI, elevated, rebuild_database
+from tests.test_print_jobs import check, print_once, release
 from tests.test_serials import ORIGIN, allocate, print_ready, user
 
 
@@ -167,7 +167,6 @@ def prepared(client, sign_in, db, printed):
     """Verified books of BR001, and a second request not yet verified."""
     request = printed.request
     assert release(client, request).status_code == 200
-    assert result(client, request, sheets=18).status_code == 200
     assert check(client, request).status_code == 200
     other = print_ready(db)
     assert print_once(client, other).status_code == 200
@@ -266,5 +265,4 @@ def test_rolling_back_to_0007_and_forward_keeps_the_records():
             with get_engine().connect() as connection:
                 assert connection.execute(text(count)).one() == before
     finally:
-        command.downgrade(config, "base")
-        command.upgrade(config, "head")
+        rebuild_database()

@@ -3,7 +3,7 @@
 A single server running Docker Compose. Nothing has been deployed anywhere. Deploy only with explicit
 authorization, and read `PRODUCTION_READINESS.md` first: it lists what is not ready.
 
-**Production cheque printing is disabled in the code.** Print Once is refused when `APP_ENV=production`,
+**Production cheque printing is disabled in the code.** The first print is refused when `APP_ENV=production`,
 so no serial can be consumed. Requests, review, master data and audit work; printing, verification,
 dispatch and receipt have nothing to act on until printing is approved and enabled by a code change.
 

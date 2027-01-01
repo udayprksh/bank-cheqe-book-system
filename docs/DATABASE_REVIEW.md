@@ -179,6 +179,9 @@ No delete on records and no truncate. Sequences: use only, no reset.
 No applied migration was edited, and no table was added, dropped or recreated.
 
 ### Service and API
+- Later change (decision D18, migration `0015`): `print_attempt_count` may now be 1 or more and only
+  goes up; the job closes when Pass or Cancel sets the outcome. This replaces the single output
+  release described above.
 - Print Once is refused, with nothing consumed, when the branch has no MICR code; the print job screen
   shows why. Nothing derives it from the IFSC.
 - Account numbers are refused in names, remarks, references, reasons, comments and notes (choice P47).

@@ -80,13 +80,11 @@ export interface PrintJob {
   authorized_by: string
   authorized_at: string
   output_released_at: string | null
+  print_count: number
   outcome: 'PRINTED' | 'FAILED' | 'UNCERTAIN' | null
-  sheets_printed: number | null
-  print_location: string | null
-  stationery_batch_ref: string | null
-  outcome_remarks: string | null
-  printed_by: string | null
-  outcome_recorded_at: string | null
+  cancel_reason: string | null
+  closed_by: string | null
+  closed_at: string | null
   verification: { outcome: 'PASS' | 'FAIL'; verified_by: string; verified_at: string; comments: string | null } | null
 }
 
@@ -96,15 +94,6 @@ export interface PrintOutput {
   books: Preview['sheets'][]
 }
 
-export interface PrintResult {
-  version: number
-  outcome: 'PRINTED' | 'FAILED' | 'UNCERTAIN'
-  sheets_printed: number
-  print_location: string
-  stationery_batch_ref: string
-  remarks: string
-}
-
 export const fetchPrintJobs = () => apiGet<PrintJob[]>('/admin/print-jobs')
 export const fetchJob = (id: number) => apiGet<PrintJob>(`/admin/print-jobs/${id}`)
 export const fetchChecklist = () => apiGet<Record<string, string>>('/admin/print-jobs/checklist')
@@ -112,9 +101,9 @@ export const printOnce = (id: number, version: number) =>
   apiPost<PrintJob>(`/admin/requests/${id}/consume-print-authorization`, { version, confirmed: true })
 export const releaseOutput = (id: number, version: number) =>
   apiPost<PrintOutput>(`/admin/requests/${id}/print-output`, { version })
-export const recordResult = (id: number, body: PrintResult) =>
-  apiPost<PrintJob>(`/admin/requests/${id}/record-print-result`, body)
-export const verifyPrint = (
+export const passPrint = (
   id: number,
-  body: { version: number; outcome: 'PASS' | 'FAIL'; checklist: Record<string, boolean>; comments: string },
+  body: { version: number; checklist: Record<string, boolean>; comments: string },
 ) => apiPost<PrintJob>(`/admin/requests/${id}/verify-print`, body)
+export const cancelPrint = (id: number, body: { version: number; reason: string }) =>
+  apiPost<PrintJob>(`/admin/requests/${id}/cancel-print`, body)

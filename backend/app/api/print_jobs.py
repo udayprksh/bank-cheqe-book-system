@@ -1,4 +1,8 @@
-"""Print Once and what follows it. Admin only. No reprint, retry or unlock route exists."""
+"""Printing and what follows it. Admin only.
+
+Serials are assigned once. The output may be released again until Pass or Cancel closes the job.
+No route gives serials back or reopens a closed job.
+"""
 
 from datetime import datetime
 from typing import Literal
@@ -12,7 +16,7 @@ from app.api.deps import origin_of, require_admin
 from app.api.printing import Sheet
 from app.application import print_jobs, serials
 from app.application.requests import RequestConflict, RequestNotFound
-from app.domain.printing import VERIFICATION_CHECKLIST, PrintOutcome
+from app.domain.printing import VERIFICATION_CHECKLIST
 from app.infrastructure.database import get_session
 from app.infrastructure.models import PrintJob, User
 
@@ -53,13 +57,11 @@ class Job(BaseModel):
     authorized_by: str
     authorized_at: datetime
     output_released_at: datetime | None
+    print_count: int
     outcome: str | None
-    sheets_printed: int | None
-    print_location: str | None
-    stationery_batch_ref: str | None
-    outcome_remarks: str | None
-    printed_by: str | None
-    outcome_recorded_at: datetime | None
+    cancel_reason: str | None
+    closed_by: str | None
+    closed_at: datetime | None
     verification: Verification | None
 
     @classmethod
@@ -94,13 +96,11 @@ class Job(BaseModel):
             authorized_by=job.authorized_by_user.full_name,
             authorized_at=job.authorization_consumed_at,
             output_released_at=job.output_released_at,
+            print_count=job.print_attempt_count if job.output_released_at else 0,
             outcome=job.outcome,
-            sheets_printed=job.sheets_printed,
-            print_location=job.print_location,
-            stationery_batch_ref=job.stationery_batch_ref,
-            outcome_remarks=job.outcome_remarks,
-            printed_by=job.printed_by_user.full_name if job.printed_by_user else None,
-            outcome_recorded_at=job.outcome_recorded_at,
+            cancel_reason=job.outcome_remarks,
+            closed_by=job.printed_by_user.full_name if job.printed_by_user else None,
+            closed_at=job.outcome_recorded_at,
             verification=Verification(
                 outcome=v.outcome,
                 verified_by=v.verified_by_user.full_name,
@@ -132,31 +132,25 @@ def _trimmed(value: str | None) -> str | None:
     return (value or "").strip() or None
 
 
-class Outcome(Versioned):
-    outcome: PrintOutcome
-    sheets_printed: int = Field(ge=0, le=10_000)
-    print_location: str = Field(max_length=100)
-    stationery_batch_ref: str = Field(max_length=100)
-    remarks: str | None = Field(default=None, max_length=500)
-
-    @field_validator("print_location", "stationery_batch_ref")
-    @classmethod
-    def required(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("This field is required")
-        return value.strip()
-
-    trimmed = field_validator("remarks")(_trimmed)
-    no_account = field_validator("remarks")(free_text.check)
-
-
 class Check(Versioned):
-    outcome: Literal["PASS", "FAIL"]
     checklist: dict[str, bool]
     comments: str | None = Field(default=None, max_length=500)
 
     trimmed = field_validator("comments")(_trimmed)
     no_account = field_validator("comments")(free_text.check)
+
+
+class Cancellation(Versioned):
+    reason: str = Field(max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def required(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("A reason is required")
+        return value.strip()
+
+    no_account = field_validator("reason")(free_text.check)
 
 
 def _run(action):
@@ -229,32 +223,6 @@ def print_output(
     )
 
 
-@router.post("/requests/{request_id}/record-print-result")
-def record_result(
-    request_id: int,
-    body: Outcome,
-    request: Request,
-    user: User = Depends(require_admin),
-    session: Session = Depends(get_session),
-) -> Job:
-    return _run(
-        lambda: Job.of(
-            print_jobs.record_outcome(
-                session,
-                user,
-                request_id,
-                body.version,
-                body.outcome,
-                body.sheets_printed,
-                body.print_location,
-                body.stationery_batch_ref,
-                body.remarks,
-                origin_of(request),
-            )
-        )
-    )
-
-
 @router.post("/requests/{request_id}/verify-print")
 def verify_print(
     request_id: int,
@@ -263,17 +231,34 @@ def verify_print(
     user: User = Depends(require_admin),
     session: Session = Depends(get_session),
 ) -> Job:
+    """Pass: the only way a job ends well."""
     return _run(
         lambda: Job.of(
-            print_jobs.verify(
+            print_jobs.pass_print(
                 session,
                 user,
                 request_id,
                 body.version,
-                body.outcome == "PASS",
                 body.checklist,
                 body.comments,
                 origin_of(request),
+            )
+        )
+    )
+
+
+@router.post("/requests/{request_id}/cancel-print")
+def cancel_print(
+    request_id: int,
+    body: Cancellation,
+    request: Request,
+    user: User = Depends(require_admin),
+    session: Session = Depends(get_session),
+) -> Job:
+    return _run(
+        lambda: Job.of(
+            print_jobs.cancel_print(
+                session, user, request_id, body.version, body.reason, origin_of(request)
             )
         )
     )

@@ -127,6 +127,13 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | D16 | Harden the database: restricted application account and separate owner, integrity triggers, indexes. Print Once needs a branch MICR code, in every environment. Account numbers are refused in free text |
 | D17 | `request_attachments` and `serial_sequence_adjustments` stay deferred (D6, D7). `cheque_book_products`, `roles` and `user_sessions` stay |
 
+## Approved on 2027-01-01 (owner, `PRINT_CHANGE_PROPOSAL.md`)
+
+| ID | Decision |
+|---|---|
+| D18 | A request is printed again with the same serials, as often as needed, until Pass or Cancel. Pass locks the numbers. Cancel needs a reason and blocks them. Pass keeps the 13 checks; no second admin approves a reprint. Printer, sheet count and stationery batch are no longer recorded. Replaces the v1.5 rule of no reprint (D2) and choices P28, P29 and P30 |
+| D19 | On screen, the sample preview and the released output are shown on a scan of the stationery (`docs/cheque-book-format.jpeg`, red notes painted out). The scan is never printed; printed output is unchanged. Its positions are for viewing, not print coordinates |
+
 ## Implementation choices in database hardening, accepted with its approval on 2027-01-01
 
 | ID | Choice |
@@ -140,7 +147,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 
 | ID | Topic | Current handling | Blocks |
 |---|---|---|---|
-| D2 | Print failure. Master: no retry or reprint. Prototype: retry the same range | Build the v1.5 rule: `PRINT_EXCEPTION`, range quarantined. Do not change or invent a policy | Production printing |
+| D2 | Written confirmation of D18 (reprint until Pass). Master v1.5 says no retry or reprint | D18 is built on the owner's instruction | Production printing |
 | B1 | Serial format and opening values (101 assumed) | Use 101 in non-production | Production use |
 | B2 | Stationery, dimensions and coordinates | Template marked uncalibrated. No stationery reference was supplied for Phase 6, so nothing is positioned in millimetres | Phase 6 layout; production printing |
 | B3 | MICR encoding, ink and equipment | Not implemented until specified | Production printing |
@@ -153,7 +160,7 @@ The bank's own password, MFA and session standards replace P2–P4 when supplied
 | ID | Topic | Current handling |
 |---|---|---|
 | O1 | The GitHub repository is public and tracks the bank documents in `docs/` and `project-details/`, including cheque slip images and a WhatsApp image (not opened by Claude) | Raised on 2027-01-01; no decision yet. Since Phase 10 it also publishes the list of security gaps in `PRODUCTION_READINESS.md`. Make the repository private if any of this is confidential or real |
-| O2 | Stationery reference for layout and calibration (see B2) | Not supplied; the preview stays a schematic |
+| O2 | Stationery reference for layout and calibration (see B2) | A scan was supplied on 2027-01-01 and is used on screen only (D19). Measured coordinates and calibration are still open |
 | O3 | Phase 10 approval, choices P42–P45, and UAT | Awaiting the owner |
 | O4 | UAT-23 expects a backward serial reset to be rejected and logged. There is no reset route, and a direct database attempt is refused but not logged | Accept, or raise a change request |
 | O5 | Merge `phases-1-4` into `main` | Not done; only on the owner's instruction |

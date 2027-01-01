@@ -2,13 +2,19 @@
 
 ## Current position (2027-01-01)
 
-The database hardening results below are the latest. They cover the code in commit `2e727cc`.
+The latest results cover reprint until Pass (decision D18), not yet committed.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
-| Backend | 236 passed, 0 failed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
-| Frontend | 43 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
+| Backend | 238 passed, 0 failed, 1 warning | `.venv/bin/python -m pytest` (`backend/`) |
+| Frontend | 44 passed; typecheck and build passed | `npm run typecheck && npm test && npm run build` (`frontend/`) |
 | End to end | 9 passed | `npm run e2e` (`frontend/`) |
+
+**Upgrade rehearsal (2027-01-01):** on a copy of the development data, `0014` → `0015` → `0014` →
+`0015` left print jobs, ledger, requests and the audit count identical, and `alembic check` was clean.
+The development database was then backed up
+(`~/bank-cheque-backups/dev-before-reprint-0014-20270101T114712Z.dump`) and upgraded. Rolling back is
+refused once any job has been printed twice. Not checked: a real printer, a real server upgrade.
 
 **Manual UAT has not been recorded.**
 
@@ -252,3 +258,10 @@ pass. `httpx` is kept because it is in the approved stack.
 
 **Not tested:** a setup from a fresh clone on another machine. There is no CI pipeline; none is in the
 Phase 1 tasks.
+
+## Stationery scan on the preview (D19), 2027-01-01
+
+Frontend typecheck passed, 44 unit tests passed, build passed (bundle-size warning), 9 end-to-end tests
+passed. Checked by screenshot: sample preview and released output show the scan; the browser print
+view shows the data without it. The paint-out of the red notes was refined after these runs (image
+only). Not tested: a real printer or real stationery.

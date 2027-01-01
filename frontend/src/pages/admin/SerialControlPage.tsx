@@ -21,7 +21,7 @@ const FAMILIES = {
 const RULES = [
   ['Initial last allocated serial', '100'],
   ['Initial next serial', '101'],
-  ['When serials are assigned', 'Only at Print Once. Submission and approval assign nothing'],
+  ['When serials are assigned', 'Only at the first print. Submission and approval assign nothing'],
   ['Failed or uncertain print', 'The range is quarantined and never reused'],
 ]
 

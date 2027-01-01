@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 import { printOnce, type JobDetails } from '../services/printApi'
 import { Modal } from './Modal'
 
-/* The one irreversible step, so it asks for an explicit confirmation first. */
+/* Assigning serials cannot be undone, so it asks for an explicit confirmation first. */
 export function PrintOnceButton({ job }: { job: JobDetails }) {
   const client = useQueryClient()
   const navigate = useNavigate()
@@ -36,12 +36,12 @@ export function PrintOnceButton({ job }: { job: JobDetails }) {
             setOpen(true)
           }}
         >
-          Print Once
+          Print
         </button>
       </div>
       {open && (
         <Modal
-          title={`Print Once – ${job.request_no}`}
+          title={`Print – ${job.request_no}`}
           onClose={() => setOpen(false)}
           footer={
             <>
@@ -52,7 +52,7 @@ export function PrintOnceButton({ job }: { job: JobDetails }) {
                 disabled={!understood || send.isPending || send.isSuccess}
                 onClick={() => send.mutate()}
               >
-                Confirm Print Once
+                Confirm Print
               </button>
             </>
           }
@@ -60,12 +60,12 @@ export function PrintOnceButton({ job }: { job: JobDetails }) {
           {send.error && <div className="notice warn" role="alert">{send.error.message}</div>}
           <div className="notice warn">
             This assigns {job.book_count} serial range(s) from {job.sequence_group}, starting at{' '}
-            {job.next_serial}, and permanently locks the request. It cannot be undone or repeated, even if
-            printing fails.
+            {job.next_serial}, and reserves them for this request. This cannot be undone. Reprints use the
+            same numbers until you pass or cancel.
           </div>
           <label className="small-note">
             <input type="checkbox" style={{ marginRight: 8 }} checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
-            The stationery and printer are ready, and I understand there is no reprint.
+            The stationery and printer are ready, and I understand the numbers cannot be given back.
           </label>
         </Modal>
       )}

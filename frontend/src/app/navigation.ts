@@ -36,7 +36,7 @@ export const navigation: Record<Role, { label: string; items: Screen[] }[]> = {
         { path: '/admin/requests', icon: '▤', label: 'All Branch Requests', title: 'All Branch Requests', subtitle: 'Search and track cheque book requests from every branch.' },
         { path: '/admin/sequence', icon: '№', label: 'Global Serial Control', title: 'Global Serial Number Control', subtitle: 'SB has its own sequence; CA, CC and OD share the CA_FAMILY sequence.' },
         { path: '/admin/print-queue', icon: '▤', label: 'Print Queue', title: 'Print Queue', subtitle: 'Approved requests awaiting central printing.' },
-        { path: '/admin/verify', icon: '✓', label: 'Print Verification', title: 'Print Verification', subtitle: 'Record the physical print outcome and verify output quality.' },
+        { path: '/admin/verify', icon: '✓', label: 'Print Verification', title: 'Print Verification', subtitle: 'Print the cheques, then pass or cancel them.' },
         { path: '/admin/dispatch-management', icon: '▣', label: 'Dispatch Management', title: 'Dispatch Management', subtitle: 'Create a dispatch for verified cheque books.' },
         { path: '/admin/dispatch-slips', icon: '▧', label: 'Dispatch Slips', title: 'Dispatch Slip', subtitle: 'View and print dispatch documentation.' },
         { path: '/admin/audit', icon: '≡', label: 'Audit History', title: 'Audit History', subtitle: 'Append-only history of workflow actions.' },

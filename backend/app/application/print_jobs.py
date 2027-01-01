@@ -1,6 +1,7 @@
-"""Print Once, the single release of output, the physical outcome and verification.
+"""Serial assignment at the first print, printing and reprinting, then Pass or Cancel.
 
-There is deliberately no function that reprints, retries, unlocks or authorizes a second time.
+A job keeps its serials and may be printed again until Pass or Cancel sets its outcome. After that
+the database refuses any change. Nothing assigns serials a second time or gives them back.
 """
 
 import hashlib
@@ -88,7 +89,7 @@ def _locked_job(
     request = _locked_request(session, request_id)
     job = find(session, request_id)
     if job is None:
-        raise PrintRefused("Print Once has not been used for this request")
+        raise PrintRefused("This request has not been printed yet")
     if request.version != version:
         raise RequestConflict("This request has changed. Reload it and try again")
     return request, job
@@ -238,21 +239,28 @@ class Output:
 def release_output(
     session: Session, user: User, request_id: int, version: int, origin: audit.Origin
 ) -> Output:
-    """The restricted overlay with the full account number. Given out exactly once."""
+    """The restricted overlay with the full account number. Each release is counted and audited."""
     request, job = _locked_job(session, request_id, version)
     if job.outcome is not None:
-        raise PrintRefused("The print outcome is already recorded")
-    if job.output_released_at is not None:
-        raise PrintRefused(
-            "The print output has already been released. If it was not printed correctly, "
-            "record the outcome as failed or uncertain"
-        )
+        raise PrintRefused("This print job is closed and cannot be printed again")
     account_no = account_crypto.decrypt(request.encrypted_account_no)
     snapshot = _snapshot(job)
     books = [book_sheets(snapshot, n, account_no) for n in range(1, len(snapshot.books) + 1)]
-    job.output_released_at = datetime.now(UTC)
-    _audit(session, "PRINT_OUTPUT_RELEASED", request, job, user, origin, {})
-    # Recorded before anything leaves: a lost response cannot be asked for again.
+    # The count starts at 1 with the job, which covers the first release.
+    if job.output_released_at is None:
+        job.output_released_at = datetime.now(UTC)
+    else:
+        job.print_attempt_count += 1
+    _audit(
+        session,
+        "PRINT_OUTPUT_RELEASED",
+        request,
+        job,
+        user,
+        origin,
+        {"print_number": job.print_attempt_count},
+    )
+    # Recorded before anything leaves.
     session.commit()
     return Output(job, books)
 
@@ -268,82 +276,30 @@ def _quarantined(job: PrintJob) -> dict:
     return {"ranges": ranges}
 
 
-def record_outcome(
-    session: Session,
-    user: User,
-    request_id: int,
-    version: int,
-    outcome: PrintOutcome,
-    sheets_printed: int,
-    print_location: str,
-    stationery_batch_ref: str,
-    remarks: str | None,
-    origin: audit.Origin,
-) -> PrintJob:
-    request, job = _locked_job(session, request_id, version)
-    if job.outcome is not None:
-        raise PrintRefused("The print outcome is already recorded")
-    if outcome == PrintOutcome.PRINTED:
-        if job.output_released_at is None:
-            raise PrintRefused("The print output has not been released")
-        if sheets_printed != job.physical_sheet_count:
-            raise InvalidOutcome(
-                f"{job.physical_sheet_count} sheets were expected. Record a failed or uncertain "
-                "print if the count differs"
-            )
-    elif not remarks:
-        raise InvalidOutcome("Describe what happened")
+OPEN = (RequestStatus.PRINT_ATTEMPT_CONSUMED, RequestStatus.PRINTED_PENDING_VERIFICATION)
 
+
+def _close(job: PrintJob, user: User, outcome: PrintOutcome) -> None:
     job.outcome = outcome
     job.outcome_recorded_at = datetime.now(UTC)
     job.printed_by = user.id
-    job.sheets_printed = sheets_printed
-    job.print_location = print_location
-    job.stationery_batch_ref = stationery_batch_ref
-    job.outcome_remarks = remarks
-    if outcome == PrintOutcome.PRINTED:
-        to_status = RequestStatus.PRINTED_PENDING_VERIFICATION
-        _settle(job, AllocationStatus.PRINTED, BookStatus.PRINTED)
-    else:
-        to_status = RequestStatus.PRINT_EXCEPTION
-        _settle(job, AllocationStatus.VOID, BookStatus.EXCEPTION)
-    transition(session, request, to_status, user, origin, remarks)
-    request.version += 1
-    details = {"outcome": outcome, "sheets_printed": sheets_printed}
-    _audit(session, "PRINT_OUTCOME_RECORDED", request, job, user, origin, details, remarks)
-    if to_status == RequestStatus.PRINT_EXCEPTION:
-        _audit(session, "PRINT_EXCEPTION", request, job, user, origin, _quarantined(job), remarks)
-    session.commit()
-    return job
 
 
-def verify(
+def _verification(
     session: Session,
     user: User,
-    request_id: int,
-    version: int,
-    passed: bool,
-    checklist: dict[str, bool],
+    request: ChequeBookRequest,
+    job: PrintJob,
+    outcome: str,
+    answers: dict[str, bool],
     comments: str | None,
-    origin: audit.Origin,
-) -> PrintJob:
-    request, job = _locked_job(session, request_id, version)
-    if request.status != RequestStatus.PRINTED_PENDING_VERIFICATION:
-        raise PrintRefused("This request is not waiting for verification")
-    if set(checklist) - set(VERIFICATION_CHECKLIST):
-        raise InvalidOutcome("Unknown checklist item")
-    answers = {key: bool(checklist.get(key)) for key in VERIFICATION_CHECKLIST}
-    if passed and not all(answers.values()):
-        raise InvalidOutcome("Every checklist item must be confirmed to pass")
-    if not passed and not comments:
-        raise InvalidOutcome("Give the reason for failing the print")
-
+) -> None:
     verification = PrintVerification(
         print_job_id=job.id,
         request_id=request.id,
         verified_by=user.id,
         verified_at=datetime.now(UTC),
-        outcome="PASS" if passed else "FAIL",
+        outcome=outcome,
         checklist_json=answers,
         comments=comments,
     )
@@ -351,18 +307,70 @@ def verify(
     session.flush()
     for item in job.books:
         item.verification_id = verification.id
-    if passed:
-        to_status = RequestStatus.PRINT_VERIFIED_APPROVED
-        _settle(job, AllocationStatus.VERIFIED, BookStatus.VERIFIED)
-    else:
-        to_status = RequestStatus.PRINT_EXCEPTION
-        _settle(job, AllocationStatus.VOID, BookStatus.EXCEPTION)
-    transition(session, request, to_status, user, origin, comments)
+
+
+def pass_print(
+    session: Session,
+    user: User,
+    request_id: int,
+    version: int,
+    checklist: dict[str, bool],
+    comments: str | None,
+    origin: audit.Origin,
+) -> PrintJob:
+    """The books are correct: close the job, lock the serials and free the books for dispatch."""
+    request, job = _locked_job(session, request_id, version)
+    if request.status not in OPEN:
+        raise PrintRefused("This print job is already closed")
+    if set(checklist) - set(VERIFICATION_CHECKLIST):
+        raise InvalidOutcome("Unknown checklist item")
+    answers = {key: bool(checklist.get(key)) for key in VERIFICATION_CHECKLIST}
+    if not all(answers.values()):
+        raise InvalidOutcome("Every checklist item must be confirmed to pass")
+    if job.output_released_at is None:
+        raise PrintRefused("Print the cheques before passing them")
+
+    if request.status == RequestStatus.PRINT_ATTEMPT_CONSUMED:
+        _close(job, user, PrintOutcome.PRINTED)
+        _settle(job, AllocationStatus.PRINTED, BookStatus.PRINTED)
+        transition(session, request, RequestStatus.PRINTED_PENDING_VERIFICATION, user, origin)
+        # The database allows one step at a time.
+        session.flush()
+    _verification(session, user, request, job, "PASS", answers, comments)
+    _settle(job, AllocationStatus.VERIFIED, BookStatus.VERIFIED)
+    transition(session, request, RequestStatus.PRINT_VERIFIED_APPROVED, user, origin, comments)
     request.version += 1
-    result = {"verification": verification.outcome}
-    _audit(session, "PRINT_VERIFIED", request, job, user, origin, result, comments)
-    if not passed:
-        _audit(session, "PRINT_EXCEPTION", request, job, user, origin, _quarantined(job), comments)
+    details = {"verification": "PASS", "prints": job.print_attempt_count}
+    _audit(session, "PRINT_VERIFIED", request, job, user, origin, details, comments)
+    session.commit()
+    session.refresh(job)
+    return job
+
+
+def cancel_print(
+    session: Session,
+    user: User,
+    request_id: int,
+    version: int,
+    reason: str,
+    origin: audit.Origin,
+) -> PrintJob:
+    """Give up on the job: its serials are blocked for good."""
+    request, job = _locked_job(session, request_id, version)
+    if request.status not in OPEN:
+        raise PrintRefused("This print job is already closed")
+    if job.outcome is None:
+        _close(job, user, PrintOutcome.FAILED)
+        job.outcome_remarks = reason
+    else:
+        # A job recorded as printed before reprinting existed cannot change: note the failure here.
+        answers = {key: False for key in VERIFICATION_CHECKLIST}
+        _verification(session, user, request, job, "FAIL", answers, reason)
+    _settle(job, AllocationStatus.VOID, BookStatus.EXCEPTION)
+    transition(session, request, RequestStatus.PRINT_EXCEPTION, user, origin, reason)
+    request.version += 1
+    details = _quarantined(job) | {"prints": job.print_attempt_count if job.output_released_at else 0}
+    _audit(session, "PRINT_EXCEPTION", request, job, user, origin, details, reason)
     session.commit()
     session.refresh(job)
     return job

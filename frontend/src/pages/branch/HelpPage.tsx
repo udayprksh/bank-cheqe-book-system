@@ -22,10 +22,10 @@ export function HelpPage({ title, subtitle }: { title: string; subtitle: string 
           <h2 className="section-title">Head Office Workflow</h2>
           <ol style={LIST}>
             <li>Review submitted requests and approve, return or reject them.</li>
-            <li>Print Once assigns serial numbers and permanently locks the request.</li>
-            <li>Print manually and record the physical outcome.</li>
-            <li>Verify the printed cheque books.</li>
-            <li>A failed or uncertain print is held as an exception. It cannot be reprinted.</li>
+            <li>The first print assigns serial numbers and reserves them for the request.</li>
+            <li>If the printer fails, print again with the same numbers.</li>
+            <li>Check the printed cheque books, then pass them. This locks the numbers.</li>
+            <li>Cancel a print with wrong details. Its numbers are blocked and a new request is needed.</li>
             <li>Dispatch verified books and record the handover.</li>
           </ol>
         </section>

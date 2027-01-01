@@ -28,13 +28,11 @@ const job = (changes: Partial<PrintJob> = {}): PrintJob => ({
   authorized_by: 'Head Office Admin',
   authorized_at: '2027-01-01T09:00:00Z',
   output_released_at: null,
+  print_count: 0,
   outcome: null,
-  sheets_printed: null,
-  print_location: null,
-  stationery_batch_ref: null,
-  outcome_remarks: null,
-  printed_by: null,
-  outcome_recorded_at: null,
+  cancel_reason: null,
+  closed_by: null,
+  closed_at: null,
   verification: null,
   ...changes,
 })
@@ -76,62 +74,69 @@ const posts = (mock: ReturnType<typeof open>) => mock.mock.calls.filter(([, init
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
+const PRINTED = { print_count: 1, output_released_at: '2027-01-01T09:05:00Z' }
+
 describe('print job', () => {
-  it('shows the output only on request and lets it print once', async () => {
+  it('fetches the output only on request, opens the print dialog and can print again', async () => {
     const print = vi.fn()
     vi.stubGlobal('print', print)
-    open()
-
-    expect(await screen.findByText('PRINT LOCKED')).toBeInTheDocument()
-    expect(screen.queryByText(/1112345678901/)).not.toBeInTheDocument()
-    click('Show Print Output')
-
-    expect(await screen.findByText('A/c: 1112345678901')).toBeInTheDocument()
-    click('Print Now')
-    expect(screen.getByRole('button', { name: 'Print Now' })).toBeDisabled()
-    expect(print).toHaveBeenCalledOnce()
-    expect(screen.queryByRole('button', { name: /reprint|retry/i })).not.toBeInTheDocument()
-  })
-
-  it('does not offer output that was already released', async () => {
-    open(job({ output_released_at: '2027-01-01T09:05:00Z' }))
-
-    expect(await screen.findByText(/cannot be shown again/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Show Print Output' })).not.toBeInTheDocument()
-  })
-
-  it('warns before recording a failed print', async () => {
     const mock = open()
-    await screen.findByText('Record Print Outcome')
-    type('Outcome', 'FAILED')
-    type('Sheets Printed', '0')
-    type('Print Location / Printer', 'Room 1')
-    type('Stationery Batch Reference', 'B1')
-    click('Record Outcome')
-    expect(screen.getByRole('alert')).toHaveTextContent('Describe what happened')
 
-    type('Remarks / Discrepancies', 'Jammed')
-    click('Record Outcome')
-    expect(screen.getByRole('dialog')).toHaveTextContent('quarantined')
-    expect(posts(mock)).toHaveLength(0)
-    click('Confirm Outcome')
+    expect(await screen.findByText('SERIALS RESERVED')).toBeInTheDocument()
+    expect(screen.queryByText(/1112345678901/)).not.toBeInTheDocument()
+    click('Print')
+
+    expect(await screen.findByText('1112345678901')).toBeInTheDocument()
+    await vi.waitFor(() => expect(print).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled())
+    click('Print')
+    await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(2))
+    expect(posts(mock)).toHaveLength(2)
+  })
+
+  it('offers printing again after the page was left', async () => {
+    open(job(PRINTED))
+
+    expect(await screen.findByRole('button', { name: 'Print Again' })).toBeEnabled()
+    expect(screen.getByText(/Printed 1 time\(s\)/)).toBeInTheDocument()
+  })
+
+  it('cannot pass before printing, and needs a reason to cancel', async () => {
+    const mock = open()
+    await screen.findByLabelText('Quality is good')
+    expect(screen.getByRole('button', { name: 'Pass' })).toBeDisabled()
+
+    click('Cancel Print')
+    const confirm = screen.getByRole('button', { name: 'Confirm Cancel Print' })
+    expect(confirm).toBeDisabled()
+    expect(screen.getByRole('dialog')).toHaveTextContent('blocked for good')
+    type('Reason', 'Wrong customer name')
+    fireEvent.click(confirm)
 
     await vi.waitFor(() => expect(posts(mock)).toHaveLength(1))
-    expect(JSON.parse(posts(mock)[0][1]!.body as string)).toMatchObject({ version: 4, outcome: 'FAILED', sheets_printed: 0 })
+    expect(posts(mock)[0][0]).toBe('/api/v1/admin/requests/7/cancel-print')
+    expect(JSON.parse(posts(mock)[0][1]!.body as string)).toEqual({ version: 4, reason: 'Wrong customer name' })
   })
 
   it('needs every item ticked to pass', async () => {
-    const mock = open(job({ status: 'PRINTED_PENDING_VERIFICATION', outcome: 'PRINTED', outcome_recorded_at: '2027-01-01T09:10:00Z', sheets_printed: 9 }))
+    const mock = open(job(PRINTED))
     const quality = await screen.findByLabelText('Quality is good')
     fireEvent.click(quality)
-    click('PASS')
+    click('Pass')
     expect(screen.getByRole('alert')).toHaveTextContent('Tick every item to pass')
 
     fireEvent.click(screen.getByLabelText('No missing leaves'))
-    click('PASS')
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm PASS' }))
+    click('Pass')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm Pass' }))
 
     await vi.waitFor(() => expect(posts(mock)).toHaveLength(1))
     expect(posts(mock)[0][0]).toBe('/api/v1/admin/requests/7/verify-print')
+  })
+
+  it('offers nothing once the job is closed', async () => {
+    open(job({ ...PRINTED, status: 'PRINT_VERIFIED_APPROVED', outcome: 'PRINTED', closed_by: 'Head Office Admin', closed_at: '2027-01-01T09:10:00Z' }))
+
+    expect(await screen.findByText('PRINT LOCKED')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Print|Pass|Cancel/ })).not.toBeInTheDocument()
   })
 })

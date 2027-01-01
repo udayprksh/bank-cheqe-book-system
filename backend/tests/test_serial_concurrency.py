@@ -4,8 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,7 +11,7 @@ from app.application import serials
 from app.infrastructure.database import get_engine
 from app.infrastructure.models import SerialAssignment
 from app.seed import seed_demo
-from tests.conftest import ALEMBIC_INI
+from tests.conftest import rebuild_database
 from tests.test_serials import ORIGIN, counters, print_ready, user
 
 
@@ -27,8 +25,7 @@ def committed():
             yield session
     finally:
         # Append-only tables cannot be emptied, so rebuild the test database.
-        command.downgrade(Config(ALEMBIC_INI), "base")
-        command.upgrade(Config(ALEMBIC_INI), "head")
+        rebuild_database()
 
 
 def together(request_ids: list[int]) -> list[bool]:

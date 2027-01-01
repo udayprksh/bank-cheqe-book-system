@@ -1,6 +1,6 @@
 from app.application import audit, audit_history
 from tests.test_dispatches import ADMIN, create, printed, receive, send  # noqa: F401  (fixture)
-from tests.test_print_jobs import ACCOUNT, check, print_once, release, result
+from tests.test_print_jobs import ACCOUNT, cancel, print_once, release
 from tests.test_serials import print_ready
 
 URL = "/api/v1/admin/audit"
@@ -34,7 +34,6 @@ def test_a_request_can_be_traced_to_receipt(client, printed, sign_in):  # noqa: 
         "SERIALS_ALLOCATED",
         "PRINT_AUTHORIZATION_CONSUMED",
         "PRINT_OUTPUT_RELEASED",
-        "PRINT_OUTCOME_RECORDED",
         "PRINT_VERIFIED",
         "DISPATCH_PREPARED",
         "DISPATCH_SLIP_PRINTED",
@@ -52,7 +51,7 @@ def test_refused_print_once_and_exceptions_are_recorded(client, sign_in, db):
     db.refresh(request)
     release(client, request)
     db.refresh(request)
-    result(client, request, outcome="FAILED", sheets=0, remarks="Paper jam")
+    cancel(client, request, "Paper jam")
 
     found = {e["action"]: e for e in entries(client, search=request.request_no)}
 
@@ -71,9 +70,7 @@ def test_a_failed_verification_is_an_exception(client, sign_in, db):
     db.refresh(request)
     release(client, request)
     db.refresh(request)
-    result(client, request, sheets=9)
-    db.refresh(request)
-    check(client, request, outcome="FAIL", checklist={}, comments="Misaligned")
+    cancel(client, request, "Misaligned")
 
     assert "PRINT_EXCEPTION" in actions(client)
 

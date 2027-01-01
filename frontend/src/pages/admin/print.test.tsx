@@ -90,14 +90,14 @@ describe('print queue', () => {
     expect(await screen.findByText('No approved requests are waiting to be printed.')).toBeInTheDocument()
   })
 
-  it('shows blockers, unset codes and Print Once behind a confirmation', async () => {
+  it('shows blockers, unset codes and Print behind a confirmation', async () => {
     open('/admin/print-queue/7')
 
     expect(await screen.findByText('Production printing is disabled.')).toBeInTheDocument()
     expect(screen.getByText(job.production_blockers[0])).toBeInTheDocument()
     expect(screen.getAllByText('Not configured')).toHaveLength(2)
-    fireEvent.click(screen.getByRole('button', { name: 'Print Once' }))
-    const confirm = screen.getByRole('button', { name: 'Confirm Print Once' })
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }))
+    const confirm = screen.getByRole('button', { name: 'Confirm Print' })
     expect(confirm).toBeDisabled()
     fireEvent.click(screen.getByRole('checkbox'))
     expect(confirm).toBeEnabled()

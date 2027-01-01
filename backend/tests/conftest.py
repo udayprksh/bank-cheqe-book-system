@@ -27,8 +27,19 @@ APP_HEADERS = {"X-Requested-With": "cheque-app"}
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database():
     # Start empty: end-to-end runs also use this database and leave rows behind.
+    rebuild_database()
+
+
+def rebuild_database() -> None:
+    """Empty the test database. Rolling back is not used: it is refused once a job was reprinted."""
+    name = get_settings().postgres_db
+    assert name.endswith("_test"), f"Refusing to empty {name}"
+    engine = create_engine(get_settings().admin_database_url)
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+    engine.dispose()
     create_accounts()
-    command.downgrade(Config(ALEMBIC_INI), "base")
     command.upgrade(Config(ALEMBIC_INI), "head")
 
 

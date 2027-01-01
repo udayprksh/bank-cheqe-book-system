@@ -1,5 +1,5 @@
-/* A schematic of the variable data on three-up stationery. Positions are relative only: real
-   coordinates are measured on the bank's stationery. No bank artwork is drawn. */
+/* The variable data on three-up stationery. On screen it sits on a scan of the sheet (styles.css);
+   only the variable data is printed. Real print coordinates are measured on the bank's stationery. */
 import { useState } from 'react'
 
 import type { Leaf, Preview } from '../services/printApi'
@@ -12,7 +12,7 @@ export function LeafView({ leaf }: { leaf: Leaf }) {
       <div className="leaf-address">
         {leaf.branch_address.map((line) => <div key={line}>{line}</div>)}
       </div>
-      <div className="leaf-account">A/c: {leaf.account_number}</div>
+      <div className="leaf-account"><span className="leaf-label">A/c: </span>{leaf.account_number}</div>
       <div className="leaf-customer">{leaf.customer_name}</div>
       <div className="leaf-bottom">
         <span>{leaf.cheque_number}</span>

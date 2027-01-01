@@ -7,6 +7,10 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 **Database hardening** (approved corrections from `DATABASE_REVIEW.md`, not a new phase) is built and
 tested, and **approved by the owner on 2027-01-01**; commit `2e727cc`. Migrations `0008`–`0014`.
 
+**Reprint until Pass, with Cancel** (`PRINT_CHANGE_PROPOSAL.md`, decision D18, not a new phase) is
+built and tested on 2027-01-01, **not yet committed**, and awaits the owner's manual check. Migration
+`0015`.
+
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
 
 - **Last approved phase:** 9.
@@ -47,7 +51,7 @@ Nothing has been deployed. Production printing is disabled.
 
 ## Database
 
-PostgreSQL, Alembic head `0014`. The application connects as the restricted `cheque_runtime`; migrations
+PostgreSQL, Alembic head `0015`. The application connects as the restricted `cheque_runtime`; migrations
 run as `cheque_owner` (`python -m app.db_setup`).
 
 | Migration | Adds |

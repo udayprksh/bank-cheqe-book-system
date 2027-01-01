@@ -10,7 +10,7 @@ from app.infrastructure.models import (
     DispatchItem,
     SerialAssignment,
 )
-from tests.test_print_jobs import ACCOUNT, check, print_once, release, result
+from tests.test_print_jobs import ACCOUNT, check, print_once, release
 from tests.test_serials import counters, print_ready
 
 ADMIN = "/api/v1/admin/dispatches"
@@ -19,14 +19,13 @@ BRANCH = "/api/v1/branch/dispatches"
 
 @pytest.fixture
 def printed(db, client, sign_in):
-    """A request taken through Print Once and the recorded print; verified unless told not to."""
+    """A request that has been printed; passed unless told not to."""
 
     def make(books=1, branch="branch1", verify=True):
         request = print_ready(db, books=books, branch=branch)
         sign_in("admin")
         print_once(client, request)
         release(client, request)
-        result(client, request, sheets=books * 9)
         if verify:
             check(client, request)
         db.refresh(request)

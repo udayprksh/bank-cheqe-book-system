@@ -17,7 +17,7 @@ export function VerificationPage({ title, subtitle }: { title: string; subtitle:
       {error && <div className="notice warn" role="alert">{error.message}</div>}
       <section className="card card-pad">
         <h2 className="section-title">Print Jobs</h2>
-        <div className="section-desc">Every request that has used Print Once, newest first</div>
+        <div className="section-desc">Every request that has serials assigned for printing, newest first</div>
         {data && (
           <div className="table-wrap" style={{ marginTop: 12 }}>
             <table className="data-table">

@@ -70,18 +70,21 @@ Setup and full instructions are in `README.md`; production in `docs/DEPLOYMENT.m
 **Serials**
 - Exactly two global sequences: `SB` (SB) and `CA_FAMILY` (CA, CC, OD). Initial next serial 101,
   subject to bank approval. No branch-specific sequence.
-- No allocation at submission or approval. Allocation happens only at Print Once.
+- No allocation at submission or approval. Allocation happens only at the first print, once per request.
 - Lock the sequence row with `SELECT ... FOR UPDATE`. One ledger row per book. No overlap, reuse,
   reset or backward movement.
 - Dispatch slip serials come only from the ledger.
 
 **Printing**
-- Print Once allocates serials, writes the ledger, creates the one print job and sets the permanent
-  lock in one transaction. Output is exposed only after commit.
-- No reprint, retry, lock-reset or second-authorization endpoint or button.
-- Failed or uncertain output becomes `PRINT_EXCEPTION`; the range is quarantined. This policy is still
-  awaiting bank confirmation. Do not change it or invent another.
+- The first print allocates serials, writes the ledger and creates the one print job in one
+  transaction. Output is exposed only after commit.
+- The same job may be printed again, with the same serials, until Pass or Cancel (decision D18).
+  Each release is counted and audited. Pass and Cancel close the job for good.
+- No route allocates a second time, gives serials back or reopens a closed job.
+- Cancel makes the request `PRINT_EXCEPTION` and quarantines the range. The bank has not yet
+  confirmed this policy. Do not change it or invent another.
 - Variable data only. Never draw bank artwork or security features.
+  The screen preview sits on a scan of the stationery (decision D19); it is never printed.
 - Three leaves per sheet (top, middle, bottom); sheets per book = `ceil(leaves / 3)`; unused positions
   stay blank. Leaf counts: 20, 25, 50, 100.
 - Positions: branch address below the pre-printed bank name; account number in the A/C box; customer
@@ -105,7 +108,7 @@ Setup and full instructions are in `README.md`; production in `docs/DEPLOYMENT.m
 - Non-GET requests need the `X-Requested-With: cheque-app` header; the frontend client adds it.
 - The session cookie is scoped to `/api`.
 - Never put account numbers in URLs, logs or audit data. Use `infrastructure/account_crypto.py`.
-- Assign serials only with `application.serials.allocate`, called by Print Once
-  (`application.print_jobs`). Full account numbers leave the server only in its single output release.
+- Assign serials only with `application.serials.allocate`, called by the first print
+  (`application.print_jobs`). Full account numbers leave the server only in the print output release.
 - Change a request's status only with `application.requests.transition`; allowed moves are in
   `domain/requests.py`. It writes `request_history` in the same transaction.
