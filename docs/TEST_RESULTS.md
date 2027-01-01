@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The Phase 8 results below are the latest. They cover the uncommitted Phase 8 code.
+The Phase 8 results below are the latest. They cover the code in commit `9074337`.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|
