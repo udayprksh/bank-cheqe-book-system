@@ -87,8 +87,8 @@ No failing tests and no known functional bugs. Known issues are listed in `TEST_
 
 ### Git status
 
-Phases 1–5 are committed on branch `phases-1-4`. Phases 1–4 are pushed to `origin`; Phase 5 was
-committed locally and not pushed. **Not merged into `main`.** The GitHub repository is public. Run `git log` and `git status` for the
+Phases 1–5 are committed on branch `phases-1-4` and pushed to `origin`.
+**Not merged into `main`.** The GitHub repository is public. Run `git log` and `git status` for the
 current state.
 
 ### Environment
