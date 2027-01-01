@@ -2,7 +2,7 @@
 
 ## Current position (2027-01-01)
 
-The database hardening results below are the latest. They cover uncommitted code.
+The database hardening results below are the latest. They cover the code in commit `2e727cc`.
 
 | Suite | Latest result | Command (folder) |
 |---|---|---|

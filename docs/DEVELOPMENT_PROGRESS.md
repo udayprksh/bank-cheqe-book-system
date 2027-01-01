@@ -5,7 +5,7 @@ approval and UAT**. It is the last phase. The system is **not ready for producti
 (`PRODUCTION_READINESS.md`).
 
 **Database hardening** (approved corrections from `DATABASE_REVIEW.md`, not a new phase) is built and
-tested, and **approved by the owner on 2027-01-01**; not yet committed. Migrations `0008`–`0014`.
+tested, and **approved by the owner on 2027-01-01**; commit `2e727cc`. Migrations `0008`–`0014`.
 
 **Start here:** `../CLAUDE.md` (rules), this file, `DECISION_LOG.md`, `TEST_RESULTS.md`, `BACKLOG.md`.
 
@@ -100,8 +100,8 @@ Open:
 
 ## Git status
 
-Branch `phases-1-4`, level with `origin` at `fcd219b`; **not merged into `main`**. The database review and
-hardening are **not committed**. `.DS_Store` is left out. Run `git status` for the current state.
+Branch `phases-1-4`, pushed to `origin`; last code commit `2e727cc`, followed only by documentation commits.
+**Not merged into `main`**. `.DS_Store` is left out. Run `git status` for the current state.
 
 ## Environment
 
