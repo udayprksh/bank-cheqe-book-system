@@ -1,6 +1,6 @@
-# Developer Guide: Local Database
+# Developer Guide
 
-For developers only. Covers the local development database, not production.
+For developers only. Covers the local development database and logs, not production.
 
 PostgreSQL 16 runs in Docker (service `db`). Run commands from the project root.
 
@@ -92,3 +92,46 @@ select version_num from alembic_version;
 - Change the schema only with an Alembic migration (commands in `../CLAUDE.md`).
 - `docker compose down` keeps the data. `docker compose down -v` **deletes it**.
 - Automated tests use a separate `bank_cheque_test` database. `pytest` empties it, not your development data.
+
+## Logs
+
+The application logs to Docker. Ctrl+C stops following; the app keeps running.
+
+All services:
+
+```bash
+docker compose logs -f --tail 100
+```
+
+One service: `backend` (API), `frontend` (screens' dev server) or `db` (PostgreSQL):
+
+```bash
+docker compose logs -f --tail 100 backend
+```
+
+Errors from the last hour. This shows matching lines only; use the command above for a full trace.
+
+```bash
+docker compose logs --since 1h backend | grep -E "ERROR|WARNING|Traceback| 500 "
+```
+
+Service status:
+
+```bash
+docker compose ps
+```
+
+Docker Desktop shows the same logs under **Containers**, `bank-cheque`.
+
+## Trace a problem seen on a screen
+
+1. Open the browser's developer tools (Cmd+Option+I on a Mac).
+2. Check **Console** for screen errors.
+3. In **Network**, click the failed request. An error response holds `code`, `message` and `request_id`.
+4. Find it in the backend log, replacing `REQUEST_ID`:
+
+```bash
+docker compose logs backend | grep REQUEST_ID
+```
+
+Check logs for customer details before sharing them.
